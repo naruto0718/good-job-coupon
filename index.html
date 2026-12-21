@@ -1,0 +1,2144 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>해담이의 쿠폰 뽑기</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Noto Sans KR (본문) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            title: ['"HakgyoansimDunggeunmiso"', '"Noto Sans KR"', 'sans-serif'],
+            sans: ['"Noto Sans KR"', 'sans-serif'],
+          },
+          colors: {
+            cocoa: '#4D3831',
+            cocoaSoft: '#7A635C',
+            pastelPink: '#FFE5EE',
+            pastelRose: '#FF98B9',
+            pastelSky: '#E0F3FF',
+            pastelYellow: '#FFF3C4',
+            pastelMint: '#E2F8EE',
+            pastelCream: '#FFFDF8',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* 제목용 폰트: 학교안심 둥근미소체 (Regular & Bold) */
+    @font-face {
+      font-family: 'HakgyoansimDunggeunmiso';
+      src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-5@1.0/HakgyoansimDunggeunmisoTTF-R.woff2') format('woff2');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'HakgyoansimDunggeunmiso';
+      src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-5@1.0/HakgyoansimDunggeunmisoTTF-B.woff2') format('woff2');
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --cocoa: #4D3831;
+      --cocoa-soft: #7A635C;
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      color: var(--cocoa);
+      background: linear-gradient(180deg, #FFF7FA 0%, #FFFDF7 48%, #F2F9FF 100%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* 배경 도트 오버레이 */
+    .bg-pattern {
+      background-image:
+        radial-gradient(rgba(255, 168, 198, 0.28) 2px, transparent 2px),
+        radial-gradient(rgba(142, 206, 250, 0.28) 2px, transparent 2px);
+      background-size: 36px 36px;
+      background-position: 0 0, 18px 18px;
+    }
+
+    h1, h2, h3, .font-title {
+      font-family: 'HakgyoansimDunggeunmiso', 'Noto Sans KR', sans-serif;
+      letter-spacing: -0.01em;
+    }
+
+    /* 유리 질감 파스텔 패널 */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 2.5px solid rgba(255, 255, 255, 0.96);
+      box-shadow:
+        0 14px 34px rgba(176, 130, 148, 0.13),
+        0 2px 6px rgba(77, 56, 49, 0.05);
+    }
+
+    /* 떠다니는 배경 장식 */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-12px) rotate(6deg); }
+    }
+    .float-deco {
+      animation: floatSlow 5.5s ease-in-out infinite;
+    }
+
+    /* 캐릭터 통통 튀는 애니메이션 */
+    @keyframes bounceCute {
+      0%, 100% { transform: translateY(0) scale(1, 1); }
+      40% { transform: translateY(-8px) scale(1.03, 0.97); }
+      72% { transform: translateY(-2px) scale(0.98, 1.02); }
+    }
+    .animate-bounce-cute {
+      animation: bounceCute 2.4s ease-in-out infinite;
+    }
+    .animate-bounce-fast {
+      animation: bounceCute 0.85s ease-in-out infinite;
+    }
+
+    /* 3D 카드 플립 & 홀로그램 쉬머 */
+    .card-scene {
+      perspective: 1100px;
+      display: block;
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+    }
+    .card-inner {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.68s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .card-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .card-face {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      box-sizing: border-box;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 1.65rem;
+    }
+    .card-back {
+      transform: rotateY(0deg);
+    }
+    .card-front {
+      transform: rotateY(180deg);
+    }
+
+    .lucky-card:not(.is-disabled):hover .card-inner:not(.is-flipped) {
+      transform: translateY(-7px) rotate(-1.2deg);
+    }
+    .lucky-card:not(.is-disabled):active .card-inner:not(.is-flipped) {
+      transform: scale(0.96);
+    }
+
+    /* 카드 뒷면 광택 쉬머 (내부 레이어로 분리해 3D 크기 왜곡 방지) */
+    .card-shimmer-layer {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .card-shimmer-layer::after {
+      content: '';
+      position: absolute;
+      inset: -40%;
+      background: linear-gradient(115deg, transparent 40%, rgba(255,255,255,0.55) 50%, transparent 60%);
+      transform: translateX(-100%);
+      transition: transform 0.7s ease;
+    }
+    .lucky-card:hover .card-shimmer-layer::after {
+      transform: translateX(100%);
+    }
+
+    /* 셔플 흔들림 */
+    @keyframes shuffleWiggle {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-8px, -6px) rotate(-5deg); }
+      40% { transform: translate(8px, 4px) rotate(5deg); }
+      60% { transform: translate(-6px, 5px) rotate(-3deg); }
+      80% { transform: translate(6px, -4px) rotate(3deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+    .shuffling {
+      animation: shuffleWiggle 0.42s ease-in-out 2;
+    }
+
+    /* 당첨 모달 팝 & 후광 회전 */
+    @keyframes modalPop {
+      0% { opacity: 0; transform: scale(0.75) translateY(20px); }
+      70% { opacity: 1; transform: scale(1.03) translateY(-3px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-pop {
+      animation: modalPop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .sunburst-spin {
+      animation: spinSlow 14s linear infinite;
+    }
+
+    /* 귀여운 입체 버튼 */
+    .btn-cute {
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, filter 0.14s ease;
+      box-shadow: 0 5px 0 rgba(77, 56, 49, 0.16);
+    }
+    .btn-cute:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 rgba(77, 56, 49, 0.16);
+      filter: brightness(1.02);
+    }
+    .btn-cute:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(77, 56, 49, 0.16);
+    }
+
+    /* 티켓 컷아웃 장식 */
+    .ticket-notch-l, .ticket-notch-r {
+      position: absolute;
+      top: 50%;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      transform: translateY(-50%);
+    }
+    .ticket-notch-l { left: -8px; border-right: 2px solid #FFD6E4; }
+    .ticket-notch-r { right: -8px; border-left: 2px solid #FFD6E4; }
+
+    /* 컨페티 캔버스 */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* 스크롤바 */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #FFF2F6; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: #FFC2D4; border-radius: 999px; }
+
+    /* =========================================
+       랜덤 뽑기 교차 연출 스테이지 스타일
+       ========================================= */
+    .stage-card {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      box-sizing: border-box;
+      border-radius: 1.35rem;
+      will-change: transform, opacity, filter;
+      transform-origin: center center;
+      box-shadow: 0 10px 22px rgba(45, 28, 22, 0.25);
+      transition: transform 0.24s cubic-bezier(0.34, 1.3, 0.64, 1), opacity 0.25s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    /* 룰렛 스포트라이트가 비추는 카드 */
+    .stage-card.is-spotlight {
+      z-index: 40 !important;
+      box-shadow:
+        0 0 0 4px #FFF4B8,
+        0 0 26px 8px rgba(255, 214, 92, 0.9),
+        0 18px 32px rgba(255, 111, 156, 0.38);
+      filter: brightness(1.08);
+    }
+    .stage-card.is-spotlight::after {
+      content: '✨';
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 1.25rem;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.25));
+      pointer-events: none;
+    }
+
+    /* 당첨 확정 전 탈락 카드 흐림 */
+    .stage-card.is-dimmed {
+      opacity: 0.2 !important;
+      filter: blur(1px) grayscale(0.25);
+    }
+
+    /* 최종 당첨 카드 두근두근 떨림 + 황금 후광 */
+    @keyframes winnerChargeShake {
+      0%, 100% { rotate: 0deg; }
+      18% { rotate: -4.5deg; }
+      36% { rotate: 4.5deg; }
+      54% { rotate: -3deg; }
+      72% { rotate: 3deg; }
+      88% { rotate: -1.5deg; }
+    }
+    .stage-card.is-winner {
+      z-index: 50 !important;
+      box-shadow:
+        0 0 0 5px #FFE27A,
+        0 0 40px 14px rgba(255, 200, 76, 0.92),
+        0 20px 36px rgba(255, 98, 148, 0.45);
+      filter: brightness(1.1);
+      animation: winnerChargeShake 0.45s ease-in-out infinite;
+    }
+
+    /* 공개 직전 번쩍이는 링 효과 */
+    @keyframes flashRingExpand {
+      0% { transform: translate(-50%, -50%) scale(0.35); opacity: 0.95; }
+      100% { transform: translate(-50%, -50%) scale(2.8); opacity: 0; }
+    }
+    .stage-flash-active {
+      animation: flashRingExpand 0.48s ease-out forwards;
+    }
+
+    /* 상단 긴장 뱃지 펄스 */
+    @keyframes tensionPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    .tension-pulse {
+      animation: tensionPulse 0.42s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-pattern relative selection:bg-pastelRose selection:text-white">
+
+  <!-- 축하 꽃가루 캔버스 -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- 은은한 배경 오브 & 아이콘 장식 -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
+    <div class="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-[#FFE2EE]/55 blur-3xl"></div>
+    <div class="absolute top-1/3 -right-24 w-80 h-80 rounded-full bg-[#D9F0FF]/55 blur-3xl"></div>
+    <div class="absolute -bottom-24 left-1/4 w-72 h-72 rounded-full bg-[#FFF2C2]/50 blur-3xl"></div>
+    <div class="float-deco absolute top-12 left-6 text-2xl opacity-55" style="animation-delay:0s;">✨</div>
+    <div class="float-deco absolute top-28 right-8 text-2xl opacity-55" style="animation-delay:1.2s;">💗</div>
+    <div class="float-deco absolute bottom-32 left-8 text-xl opacity-45" style="animation-delay:2.1s;">⭐</div>
+    <div class="float-deco absolute bottom-20 right-10 text-2xl opacity-55" style="animation-delay:0.8s;">🌸</div>
+  </div>
+
+  <!-- 메인 컨테이너 -->
+  <div class="relative z-10 max-w-4xl mx-auto px-4 py-5 sm:py-8">
+
+    <!-- 상단 유틸리티 바 -->
+    <header class="flex items-center justify-between gap-2 mb-5">
+      <div class="flex items-center gap-2">
+        <button id="sound-toggle-btn" type="button"
+          class="btn-cute bg-white/95 border-2 border-[#FFD2E0] rounded-full px-3.5 py-2 text-xs sm:text-sm font-title font-bold text-cocoa flex items-center gap-1.5 cursor-pointer">
+          <span id="sound-icon">🔊</span>
+          <span id="sound-label">소리 켜짐</span>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <div class="hidden sm:flex items-center gap-1.5 bg-white/85 border-2 border-[#FFE39A] rounded-full px-3.5 py-1.5 text-xs font-bold text-[#8A6719] shadow-sm">
+          <span>🎟️</span>
+          <span>남은 카드 <strong id="header-remain-count" class="font-title text-sm text-[#FF6F9C]">6</strong>장</span>
+        </div>
+        <button id="open-edit-btn" type="button"
+          class="btn-cute bg-white/95 border-2 border-[#BFE4FF] rounded-full px-3.5 py-2 text-xs sm:text-sm font-title font-bold text-cocoa flex items-center gap-1.5 cursor-pointer">
+          <span>⚙️</span>
+          <span>쿠폰 편집</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 히어로 타이틀 배너 -->
+    <section class="glass-card rounded-[2.2rem] p-5 sm:p-7 text-center mb-6 relative overflow-hidden border-[#FFD6E4]">
+      <!-- 부드러운 파스텔 배경 반원 -->
+      <div class="absolute -top-12 -left-10 w-36 h-36 rounded-full bg-[#FFF2C4]/70 pointer-events-none"></div>
+      <div class="absolute -bottom-14 -right-10 w-44 h-44 rounded-full bg-[#DCF1FF]/70 pointer-events-none"></div>
+
+      <div class="relative z-10">
+        <!-- 상단 리본 태그 -->
+        <div class="inline-flex items-center gap-1.5 bg-[#FFF1F6] border border-[#FFC8DA] text-[#E65D8A] text-xs font-bold px-3.5 py-1 rounded-full mb-3 shadow-xs">
+          <span>🎀</span>
+          <span>오늘의 행운 쿠폰 뽑기</span>
+        </div>
+
+        <!-- 실제 모습 치이카와 3인방 일러스트 무대 -->
+        <div class="flex items-end justify-center gap-2 sm:gap-5 mb-2">
+          <div class="flex flex-col items-center">
+            <div class="w-20 h-20 sm:w-24 sm:h-24 animate-bounce-cute drop-shadow-sm" style="animation-delay:0.25s;" id="header-hachiware"></div>
+            <div class="w-12 h-2.5 bg-[#4D3831]/10 rounded-full -mt-1.5"></div>
+          </div>
+          <div class="flex flex-col items-center">
+            <div class="w-24 h-24 sm:w-28 sm:h-28 animate-bounce-cute drop-shadow-md" style="animation-delay:0s;" id="header-chiikawa"></div>
+            <div class="w-14 h-3 bg-[#4D3831]/12 rounded-full -mt-1.5"></div>
+          </div>
+          <div class="flex flex-col items-center">
+            <div class="w-20 h-20 sm:w-24 sm:h-24 animate-bounce-cute drop-shadow-sm" style="animation-delay:0.45s;" id="header-usagi"></div>
+            <div class="w-12 h-2.5 bg-[#4D3831]/10 rounded-full -mt-1.5"></div>
+          </div>
+        </div>
+
+        <h1 class="text-3xl sm:text-5xl font-bold text-cocoa leading-tight mb-2">
+          <button id="edit-name-trigger-btn" type="button" title="아이 이름 바꾸기" aria-label="아이 이름 바꾸기"
+            class="group inline-flex items-baseline gap-1 text-[#FF6F9C] hover:opacity-90 active:scale-95 transition cursor-pointer focus:outline-none">
+            <span id="hero-child-name" class="border-b-2 border-dashed border-[#FFB5CD] group-hover:border-[#FF6F9C] pb-0.5 transition">해담이의</span>
+            <span class="text-sm sm:text-lg opacity-65 group-hover:opacity-100 transition self-center" aria-hidden="true">✏️</span>
+          </button>
+          <span class="whitespace-nowrap">쿠폰 뽑기</span>
+        </h1>
+        <p class="text-xs sm:text-sm text-cocoaSoft font-medium leading-relaxed max-w-md mx-auto">
+          마음에 드는 카드를 톡! 터치하거나 아래 버튼을 눌러<br class="sm:hidden" />
+          오늘의 특별한 선물 쿠폰을 뽑아보세요 ✨
+        </p>
+      </div>
+    </section>
+
+    <!-- 메인 액션 버튼 바 -->
+    <div class="flex flex-wrap items-center justify-center gap-3 mb-7">
+      <button id="draw-one-btn" type="button"
+        class="btn-cute bg-gradient-to-b from-[#FFA6C3] to-[#FF7CA6] border-2 border-white text-white font-title font-bold text-lg sm:text-xl px-7 py-3.5 rounded-full flex items-center gap-2 cursor-pointer">
+        <span class="text-xl">🎲</span>
+        <span>랜덤 한 장 뽑기!</span>
+      </button>
+
+      <button id="shuffle-btn" type="button"
+        class="btn-cute bg-gradient-to-b from-[#FFF3C4] to-[#FFE07D] border-2 border-white text-cocoa font-title font-bold text-lg sm:text-xl px-6 py-3.5 rounded-full flex items-center gap-2 cursor-pointer">
+        <span class="text-xl">🔀</span>
+        <span>카드 모두 섞기</span>
+      </button>
+    </div>
+
+    <!-- 럭키드로우 카드 그리드 -->
+    <main class="mb-10">
+      <div class="flex items-center justify-between px-1 mb-3">
+        <h2 class="text-lg sm:text-xl font-bold text-cocoa flex items-center gap-1.5">
+          <span>🃏</span>
+          <span>행운의 쿠폰 카드</span>
+        </h2>
+        <span id="deck-status-pill" class="text-xs font-bold bg-white/90 border border-[#FFD6E4] text-[#E65D8A] px-3 py-1 rounded-full shadow-xs">
+          6장 중 0장 뽑음
+        </span>
+      </div>
+
+      <div id="cards-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-5">
+        <!-- JS로 카드가 렌더링됩니다 -->
+      </div>
+    </main>
+
+    <!-- 내 쿠폰 보관함 -->
+    <section class="glass-card rounded-[2.2rem] p-5 sm:p-6 border-[#CBEBFF]">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3.5 border-b-2 border-dashed border-[#D9EFFF]">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🎁</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-cocoa">내 쿠폰 보관함</h2>
+          <span id="history-count" class="bg-[#FFE5EE] text-[#FF6294] font-title font-bold text-xs px-2.5 py-1 rounded-full">0장</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <!-- 필터 탭 -->
+          <div class="flex bg-[#F3F8FC] p-1 rounded-full border border-[#DCEEFF] text-xs font-bold">
+            <button type="button" data-filter="all" class="filter-tab px-2.5 py-1 rounded-full bg-white text-cocoa shadow-xs cursor-pointer">전체</button>
+            <button type="button" data-filter="unused" class="filter-tab px-2.5 py-1 rounded-full text-cocoaSoft cursor-pointer">사용가능</button>
+            <button type="button" data-filter="used" class="filter-tab px-2.5 py-1 rounded-full text-cocoaSoft cursor-pointer">사용완료</button>
+          </div>
+
+          <button id="clear-history-btn" type="button"
+            class="bg-[#FFF0F3] hover:bg-[#FFE0E7] text-[#DF5D7D] border border-[#FFC4D2] rounded-full px-3 py-1.5 text-xs font-bold transition cursor-pointer">
+            🗑️ 비우기
+          </button>
+        </div>
+      </div>
+
+      <div id="history-list" class="space-y-3">
+        <!-- JS로 기록이 렌더링됩니다 -->
+      </div>
+    </section>
+
+    <footer id="footer-text" class="text-center text-xs text-[#9C8782] font-medium mt-7 pb-4">
+      Made with 💗 for 해담이 · 해담이의 쿠폰 뽑기
+    </footer>
+  </div>
+
+  <!-- 당첨 결과 모달 -->
+  <div id="result-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#4D3831]/45 backdrop-blur-[4px]">
+    <div class="modal-pop relative w-full max-w-sm bg-white border-4 border-[#FFB5CD] rounded-[2.2rem] p-6 text-center shadow-2xl overflow-hidden">
+      <!-- 회전하는 파스텔 후광 -->
+      <div class="absolute -top-16 left-1/2 -translate-x-1/2 w-64 h-64 rounded-full opacity-35 pointer-events-none sunburst-spin"
+        style="background: repeating-conic-gradient(#FFE39A 0deg 18deg, transparent 18deg 36deg);"></div>
+
+      <div class="relative z-10">
+        <!-- 상단 리본 뱃지 -->
+        <div class="inline-flex items-center gap-1.5 bg-[#FFF3C4] border-2 border-[#FFD766] text-[#7D5D14] font-title font-bold text-sm px-4 py-1 rounded-full mb-3 shadow-xs">
+          <span>🎉</span><span>당첨을 축하해요!</span><span>🎉</span>
+        </div>
+
+        <!-- 실제 치이카와 캐릭터 SVG -->
+        <div id="result-svg" class="w-36 h-36 mx-auto mb-2 animate-bounce-fast drop-shadow-md"></div>
+
+        <!-- 티켓 스타일 쿠폰 박스 -->
+        <div class="relative bg-[#FFF8FB] rounded-2xl px-4 py-3.5 mb-3 border-2 border-dashed border-[#FFB8D0]">
+          <div class="ticket-notch-l"></div>
+          <div class="ticket-notch-r"></div>
+          <h3 id="result-title" class="text-2xl sm:text-3xl font-bold text-[#FF5E92] mb-1">TV시간</h3>
+          <p id="result-desc" class="text-sm text-cocoa font-medium">
+            좋아하는 TV 보기!
+          </p>
+        </div>
+
+        <p id="result-cheer" class="text-xs sm:text-sm text-cocoaSoft font-bold mb-5">
+          오늘도 최고야! 우와아~ ✨
+        </p>
+
+        <!-- 버튼 -->
+        <div class="flex gap-2.5 justify-center">
+          <button id="save-coupon-btn" type="button"
+            class="btn-cute flex-1 bg-gradient-to-b from-[#9CD9FF] to-[#6EC4FA] border-2 border-white text-white font-title font-bold text-base py-3 rounded-full cursor-pointer">
+            💌 보관함에 저장
+          </button>
+          <button id="close-result-btn" type="button"
+            class="btn-cute bg-[#F5EDF0] border-2 border-white text-cocoa font-title font-bold text-base px-5 py-3 rounded-full cursor-pointer">
+            닫기
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 부모님용 쿠폰 편집 모달 -->
+  <div id="edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#4D3831]/45 backdrop-blur-[4px]">
+    <div class="modal-pop w-full max-w-lg max-h-[88vh] flex flex-col bg-white border-4 border-[#BFE4FF] rounded-[2rem] p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="text-2xl font-bold text-cocoa flex items-center gap-2">
+          <span>⚙️</span>
+          <span>부모님용 쿠폰 편집</span>
+        </h3>
+        <button id="close-edit-btn" type="button"
+          class="w-9 h-9 rounded-full bg-[#F6EEF0] text-cocoa font-bold text-base flex items-center justify-center hover:bg-[#FFE5EE] cursor-pointer">
+          ✕
+        </button>
+      </div>
+      <p class="text-xs text-cocoaSoft mb-4">
+        쿠폰 이름, 설명, 치이카와 친구 캐릭터를 자유롭게 바꾸거나 새 쿠폰을 추가할 수 있어요.
+      </p>
+
+      <!-- 아이 이름 설정 -->
+      <div class="bg-[#FFF5F8] border-2 border-[#FFD2E0] rounded-2xl p-3 mb-3 flex items-center gap-2">
+        <span class="text-xl shrink-0">🏷️</span>
+        <label for="edit-child-name-input" class="font-title font-bold text-sm text-cocoa shrink-0">아이 이름</label>
+        <input id="edit-child-name-input" type="text" maxlength="12" placeholder="예: 해담이"
+          class="flex-1 min-w-0 bg-white border border-[#FFC2D4] rounded-xl px-3 py-1.5 text-sm font-title font-bold text-[#FF6F9C] focus:outline-none focus:border-[#FF7FA8]" />
+        <span class="text-xs text-cocoaSoft font-bold shrink-0">의 쿠폰 뽑기</span>
+      </div>
+
+      <!-- 쿠폰 목록 편집 영역 -->
+      <div id="edit-list" class="overflow-y-auto space-y-3 pr-1 flex-1 mb-4">
+        <!-- JS 렌더링 -->
+      </div>
+
+      <!-- 하단 버튼 -->
+      <div class="flex flex-wrap gap-2 pt-3 border-t-2 border-dashed border-[#E2F2FF]">
+        <button id="add-coupon-btn" type="button"
+          class="btn-cute bg-[#E2F8EE] text-[#287856] border border-[#B2E8CD] font-title font-bold text-sm px-4 py-2.5 rounded-full cursor-pointer">
+          ➕ 쿠폰 추가
+        </button>
+        <button id="reset-coupons-btn" type="button"
+          class="btn-cute bg-[#FFF3D6] text-[#8C6A20] border border-[#FFE099] font-title font-bold text-sm px-4 py-2.5 rounded-full cursor-pointer">
+          ↺ 기본값 복원
+        </button>
+        <button id="save-edit-btn" type="button"
+          class="btn-cute ml-auto bg-gradient-to-b from-[#FFA3C2] to-[#FF7FA8] text-white font-title font-bold text-sm px-5 py-2.5 rounded-full cursor-pointer">
+          💾 저장하기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 보관함 비우기 확인 모달 (confirm 대체) -->
+  <div id="confirm-clear-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#4D3831]/45 backdrop-blur-[3px]">
+    <div class="modal-pop w-full max-w-xs bg-white border-4 border-[#FFC4D2] rounded-[2rem] p-5 text-center shadow-2xl">
+      <div class="text-4xl mb-2">🧹</div>
+      <h3 class="text-xl font-bold text-cocoa mb-1">보관함을 비울까요?</h3>
+      <p class="text-xs text-cocoaSoft mb-4">저장된 모든 쿠폰 기록이 깔끔하게 삭제됩니다.</p>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="cancel-clear-btn" type="button" class="btn-cute bg-[#F4ECEE] text-cocoa font-title font-bold py-2.5 rounded-full text-sm cursor-pointer">취소</button>
+        <button id="do-clear-btn" type="button" class="btn-cute bg-[#FF7597] text-white font-title font-bold py-2.5 rounded-full text-sm cursor-pointer">비우기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 아이 이름 바꾸기 모달 -->
+  <div id="name-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#4D3831]/45 backdrop-blur-[3px]">
+    <div class="modal-pop w-full max-w-xs bg-white border-4 border-[#FFB5CD] rounded-[2rem] p-5 text-center shadow-2xl">
+      <div class="text-4xl mb-1.5">🏷️</div>
+      <h3 class="text-xl font-bold text-cocoa mb-1">아이 이름 바꾸기</h3>
+      <p class="text-xs text-cocoaSoft mb-3">제목의 <strong class="text-[#FF6F9C]">'OOO의 쿠폰 뽑기'</strong> 이름을 정해 주세요!</p>
+      <div class="flex items-center gap-1.5 mb-1.5">
+        <input id="quick-name-input" type="text" maxlength="12" placeholder="예: 해담이, 지우, 민준이"
+          class="flex-1 min-w-0 bg-[#FFF8FB] border-2 border-[#FFD2E0] rounded-xl px-3 py-2 text-base font-title font-bold text-[#FF6F9C] text-center focus:outline-none focus:border-[#FF7FA8]" />
+        <span class="font-title font-bold text-sm text-cocoa shrink-0">의</span>
+      </div>
+      <p id="quick-name-preview" class="text-xs text-[#9C8782] mb-4">미리보기: <strong class="text-cocoa">해담이의 쿠폰 뽑기</strong></p>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="cancel-name-btn" type="button" class="btn-cute bg-[#F4ECEE] text-cocoa font-title font-bold py-2.5 rounded-full text-sm cursor-pointer">취소</button>
+        <button id="save-name-btn" type="button" class="btn-cute bg-gradient-to-b from-[#FFA3C2] to-[#FF7FA8] text-white font-title font-bold py-2.5 rounded-full text-sm cursor-pointer">적용하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 랜덤 뽑기 긴장 연출 스테이지 모달 -->
+  <div id="draw-stage-modal" class="fixed inset-0 z-50 hidden flex-col items-center justify-center p-4 bg-[#2E1E1A]/75 backdrop-blur-md overflow-hidden">
+    <!-- 회전하는 배경 스포트라이트 빛줄기 -->
+    <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[150vmax] h-[150vmax] opacity-20 pointer-events-none sunburst-spin"
+      style="background: repeating-conic-gradient(#FFE590 0deg 10deg, transparent 10deg 24deg);"></div>
+
+    <!-- 상단 진행 상태 안내 뱃지 -->
+    <div class="relative z-20 text-center mb-4 sm:mb-6">
+      <div id="draw-stage-badge" class="inline-flex items-center gap-2 bg-gradient-to-r from-[#FF8BB2] via-[#FFB35C] to-[#FF8BB2] text-white font-title font-bold text-base sm:text-xl px-5 py-2 rounded-full border-2 border-white/90 shadow-xl">
+        <span id="draw-stage-icon">🔀</span>
+        <span id="draw-stage-text">두근두근! 카드를 섞고 있어요...</span>
+      </div>
+      <!-- 긴장 게이지 바 -->
+      <div class="w-56 sm:w-72 h-2.5 bg-white/25 rounded-full overflow-hidden mx-auto mt-3 border border-white/40">
+        <div id="draw-tension-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-[#FFE07D] via-[#FF99BC] to-[#8AD4FF] transition-all duration-150"></div>
+      </div>
+    </div>
+
+    <!-- 중앙 카드 교차·룰렛 무대 -->
+    <div id="draw-stage-arena" class="relative z-10 w-full max-w-[560px] flex items-center justify-center" style="height: 300px;">
+      <!-- 당첨 순간 확장되는 빛의 링 -->
+      <div id="stage-flash-ring" class="absolute left-1/2 top-1/2 w-40 h-40 rounded-full border-8 border-[#FFF2A8] opacity-0 pointer-events-none z-40"></div>
+      <!-- JS로 교차 카드들이 생성됩니다 -->
+    </div>
+
+    <!-- 하단 바로 보기 버튼 -->
+    <div class="relative z-20 mt-4 sm:mt-6">
+      <button id="skip-draw-btn" type="button"
+        class="bg-white/20 hover:bg-white/30 text-white border border-white/50 rounded-full px-4 py-1.5 text-xs font-bold backdrop-blur-xs transition cursor-pointer">
+        결과 바로 보기 ⏭
+      </button>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 (alert 대체) -->
+  <div id="toast-box" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] pointer-events-none opacity-0 translate-y-2 transition-all duration-300">
+    <div id="toast-text" class="bg-[#4D3831] text-white font-title font-bold text-sm px-5 py-2.5 rounded-full shadow-lg whitespace-nowrap">
+      알림 메시지
+    </div>
+  </div>
+
+  <script>
+    /***********************************************************
+     * 1. 실제 치이카와 친구들 일러스트 벡터 생성기 (8종)
+     *    - 치이카와, 하치와레, 우사기, 모몽가,
+     *      쿠리만쥬, 시사, 랏코, 카니 원작 일러스트 그대로 반영
+     ***********************************************************/
+    let svgUidCounter = 0;
+
+    function getCharSVG(id, sizeClass = 'w-full h-full') {
+      const uid = `ck_${id}_${++svgUidCounter}`;
+      const st = '#523A28';
+
+      // 공통 치이카와 눈 (큰 흰 하이라이트 + 진갈색 눈동자)
+      const renderEyes = (lx, rx, y, scale = 1) => `
+        <g transform="translate(${lx},${y}) scale(${scale})">
+          <ellipse cx="0" cy="0" rx="5.2" ry="5.6" fill="${st}"/>
+          <circle cx="-0.4" cy="-1.6" r="2.7" fill="#FFFFFF"/>
+          <circle cx="1.6" cy="2.1" r="1.1" fill="#FFFFFF"/>
+        </g>
+        <g transform="translate(${rx},${y}) scale(${scale})">
+          <ellipse cx="0" cy="0" rx="5.2" ry="5.6" fill="${st}"/>
+          <circle cx="-0.4" cy="-1.6" r="2.7" fill="#FFFFFF"/>
+          <circle cx="1.6" cy="2.1" r="1.1" fill="#FFFFFF"/>
+        </g>
+      `;
+
+      // 공통 핑크 볼터치 + 사선 빗금 3줄
+      const renderCheeks = (lx, rx, y, rxSize = 8.5, rySize = 5.4) => `
+        <g>
+          <ellipse cx="${lx}" cy="${y}" rx="${rxSize}" ry="${rySize}" fill="#FBB4C4" opacity="0.88"/>
+          <line x1="${lx - 3.6}" y1="${y + 2}" x2="${lx - 2}" y2="${y - 2}" stroke="${st}" stroke-width="1.35" stroke-linecap="round"/>
+          <line x1="${lx - 0.6}" y1="${y + 2}" x2="${lx + 1}" y2="${y - 2}" stroke="${st}" stroke-width="1.35" stroke-linecap="round"/>
+          <line x1="${lx + 2.4}" y1="${y + 2}" x2="${lx + 4}" y2="${y - 2}" stroke="${st}" stroke-width="1.35" stroke-linecap="round"/>
+          <ellipse cx="${rx}" cy="${y}" rx="${rxSize}" ry="${rySize}" fill="#FBB4C4" opacity="0.88"/>
+          <line x1="${rx - 3.6}" y1="${y + 2}" x2="${rx - 2}" y2="${y - 2}" stroke="${st}" stroke-width="1.35" stroke-linecap="round"/>
+          <line x1="${rx - 0.6}" y1="${y + 2}" x2="${rx + 1}" y2="${y - 2}" stroke="${st}" stroke-width="1.35" stroke-linecap="round"/>
+          <line x1="${rx + 2.4}" y1="${y + 2}" x2="${rx + 4}" y2="${y - 2}" stroke="${st}" stroke-width="1.35" stroke-linecap="round"/>
+        </g>
+      `;
+
+      // 공통 활짝 웃는 ω + 분홍 혀 입
+      const renderMouth = (cx, y, scale = 1) => `
+        <g transform="translate(${cx},${y}) scale(${scale})">
+          <path d="M-3.5,2.5 Q0,11.5 3.5,2.5 Z" fill="#F28FA3" stroke="${st}" stroke-width="2.1" stroke-linejoin="round"/>
+          <path d="M-6,0.5 Q-3,4.2 0,0.4 Q3,4.2 6,0.5" fill="none" stroke="${st}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+      `;
+
+      let content = '';
+
+      if (id === 'chiikawa') {
+        content = `
+          <ellipse cx="50" cy="91.5" rx="24" ry="3.6" fill="#EDE4DF"/>
+          <!-- 치이카와 통통 일체형 실루엣 + 둥근 귀 + 짧은 발 -->
+          <path d="M29,26 C24,18 35,12 40,21 C45,19 55,19 60,21 C65,12 76,18 71,26
+                   C83,32 88,45 86,58 C84,68 78,74 75,78
+                   C73,84 68,87 63,87 C62,92 56,92 55,87
+                   L45,87 C44,92 38,92 37,87
+                   C32,87 27,84 25,78 C22,74 16,68 14,58 C12,45 17,32 29,26 Z"
+            fill="#FFFFFF" stroke="${st}" stroke-width="3.2" stroke-linejoin="round"/>
+          <!-- 살짝 든 양팔 -->
+          <path d="M24,62 C16,61 15,72 24,73" fill="#FFFFFF" stroke="${st}" stroke-width="3.1" stroke-linecap="round"/>
+          <path d="M76,62 C84,61 85,72 76,73" fill="#FFFFFF" stroke="${st}" stroke-width="3.1" stroke-linecap="round"/>
+          <!-- 작은 눈썹 -->
+          <path d="M35,38 Q38,36.2 41,37.8" fill="none" stroke="${st}" stroke-width="2" stroke-linecap="round"/>
+          <path d="M59,37.8 Q62,36.2 65,38" fill="none" stroke="${st}" stroke-width="2" stroke-linecap="round"/>
+          ${renderEyes(38, 62, 48, 1)}
+          ${renderCheeks(26, 74, 55.5)}
+          ${renderMouth(50, 54.5, 1)}
+        `;
+      } else if (id === 'hachiware') {
+        content = `
+          <ellipse cx="50" cy="91.5" rx="24" ry="3.6" fill="#EDE4DF"/>
+          <!-- 오른쪽 파란 꼬리 -->
+          <path d="M72,82 Q85,84 87,78 Q88,73 82,74 Q77,75 73,77 Z" fill="#6E96B5" stroke="${st}" stroke-width="2.8" stroke-linejoin="round"/>
+          <!-- 몸통 + 뾰족 고양이 귀 -->
+          <path d="M24,33 L27,15 C28,12 31,12 34,15 L44,23 C48,22 52,22 56,23 L66,15 C69,12 72,12 73,15 L76,33
+                   C85,40 87,52 84,63 C81,73 74,84 65,86 C64,91 58,91 57,86
+                   L43,86 C42,91 36,91 35,86
+                   C26,84 19,73 16,63 C13,52 15,40 24,33 Z"
+            fill="#FFFFFF" stroke="${st}" stroke-width="3.2" stroke-linejoin="round"/>
+          <!-- 파란 8자 가르마 앞머리 & 귀 채색 -->
+          <path d="M24,33 L27,15 C28,12 31,12 34,15 L44,23 C48,22 52,22 56,23 L66,15 C69,12 72,12 73,15 L76,33
+                   Q63,36 50,27 Q37,36 24,33 Z"
+            fill="#6E96B5" stroke="${st}" stroke-width="2.4" stroke-linejoin="round"/>
+          <!-- 양팔 -->
+          <path d="M23,63 C14,62 14,73 24,73" fill="#FFFFFF" stroke="${st}" stroke-width="3.1" stroke-linecap="round"/>
+          <path d="M77,63 C86,62 86,73 76,73" fill="#FFFFFF" stroke="${st}" stroke-width="3.1" stroke-linecap="round"/>
+          <!-- 작은 눈썹 -->
+          <path d="M35,38 Q38,36.2 41,37.8" fill="none" stroke="${st}" stroke-width="2" stroke-linecap="round"/>
+          <path d="M59,37.8 Q62,36.2 65,38" fill="none" stroke="${st}" stroke-width="2" stroke-linecap="round"/>
+          ${renderEyes(38, 62, 48, 1)}
+          ${renderCheeks(26, 74, 55.5)}
+          ${renderMouth(50, 54.5, 1)}
+        `;
+      } else if (id === 'usagi') {
+        content = `
+          <ellipse cx="50" cy="92.5" rx="20" ry="3.2" fill="#EDE4DF"/>
+          <!-- 신나게 깡총 뛰는 움직임 선 -->
+          <path d="M76,84 Q80,81 82,77" fill="none" stroke="${st}" stroke-width="2" stroke-linecap="round"/>
+          <path d="M79,88 Q84,85 86,80" fill="none" stroke="${st}" stroke-width="2" stroke-linecap="round"/>
+          <!-- 길쭉한 토끼 귀 2개 -->
+          <path d="M40,28 C38,14 41,4 46,4 C50,4 52,13 51,26" fill="#FFF2CE" stroke="${st}" stroke-width="3.1" stroke-linecap="round"/>
+          <ellipse cx="45.5" cy="15.5" rx="2.6" ry="7.8" transform="rotate(-4 45.5 15.5)" fill="#F9C1CE"/>
+          <path d="M51,26 C53,13 58,4 63,5 C67,6 66,16 62,29" fill="#FFF2CE" stroke="${st}" stroke-width="3.1" stroke-linecap="round"/>
+          <ellipse cx="59" cy="16.5" rx="2.6" ry="7.8" transform="rotate(11 59 16.5)" fill="#F9C1CE"/>
+          <!-- 크림색 통통 몸통 + 깡총 포즈 다리 -->
+          <path d="M50,25 C73,25 84,38 83,55 C82,69 73,79 60,84 C58,90 52,92 50,86 C35,84 21,72 19,56 C18,38 29,25 50,25 Z"
+            fill="#FFF2CE" stroke="${st}" stroke-width="3.2" stroke-linejoin="round"/>
+          <!-- 양팔 -->
+          <path d="M23,62 C15,60 15,72 24,72" fill="#FFF2CE" stroke="${st}" stroke-width="3.1" stroke-linecap="round"/>
+          <path d="M76,65 C84,65 84,74 75,74" fill="#FFF2CE" stroke="${st}" stroke-width="3.1" stroke-linecap="round"/>
+          <!-- 우사기 특유의 길고 둥근 아치 눈썹 -->
+          <path d="M28,40 Q35,30 43,32" fill="none" stroke="${st}" stroke-width="2.3" stroke-linecap="round"/>
+          <path d="M57,32 Q67,31 73,41" fill="none" stroke="${st}" stroke-width="2.3" stroke-linecap="round"/>
+          ${renderEyes(39, 61, 47.5, 0.96)}
+          ${renderCheeks(27.5, 72.5, 54.5, 7.8, 5)}
+          ${renderMouth(50, 54, 0.98)}
+        `;
+      } else if (id === 'momonga') {
+        content = `
+          <ellipse cx="48" cy="91.5" rx="25" ry="3.6" fill="#EDE4DF"/>
+          <!-- 뒤로 크게 말아 올린 복슬복슬 하늘색 꼬리 -->
+          <path d="M62,82 C88,84 96,60 94,38 C92,22 78,16 67,22 C58,27 56,42 64,52"
+            fill="#CBE7F6" stroke="${st}" stroke-width="3" stroke-linejoin="round"/>
+          <!-- 꼬리 털 디테일 선 -->
+          <path d="M88,30 L83,33 M91,42 L85,44 M91,55 L85,55 M87,68 L82,66 M78,78 L75,73"
+            fill="none" stroke="${st}" stroke-width="1.8" stroke-linecap="round"/>
+          <!-- 큰 둥근 귀 (안쪽 하늘색) -->
+          <path d="M28,44 C20,31 28,20 38,24 C44,26 45,35 43,40" fill="#FFFFFF" stroke="${st}" stroke-width="3.1" stroke-linecap="round"/>
+          <path d="M30,38 C27,31 32,26 37,29 C39,30 39,35 37,38 Z" fill="#CBE7F6" stroke="${st}" stroke-width="1.6"/>
+          <path d="M59,40 C61,30 70,22 77,27 C83,32 78,44 72,48" fill="#FFFFFF" stroke="${st}" stroke-width="3.1" stroke-linecap="round"/>
+          <path d="M65,38 C67,32 72,30 74,33 C75,35 72,39 69,41 Z" fill="#CBE7F6" stroke="${st}" stroke-width="1.6"/>
+          <!-- 복슬복슬한 얼굴·몸통 -->
+          <path d="M27,43 C34,36 62,36 70,44 C78,50 80,62 74,71 C70,78 65,86 58,86
+                   C57,91 51,91 50,86 L39,86 C38,91 32,91 31,86
+                   C24,85 18,76 17,67 C14,58 19,48 27,43 Z"
+            fill="#FFFFFF" stroke="${st}" stroke-width="3.1" stroke-linejoin="round"/>
+          <!-- 양 볼 옆 복슬 털 수염 3가닥 -->
+          <path d="M17,54 L12,53 M15,61 L10,62 M17,68 L13,70" fill="none" stroke="${st}" stroke-width="2" stroke-linecap="round"/>
+          <path d="M77,55 L82,54 M78,62 L83,63 M76,69 L80,71" fill="none" stroke="${st}" stroke-width="2" stroke-linecap="round"/>
+          <!-- 작은 양팔 -->
+          <path d="M25,68 C19,70 20,78 27,77" fill="#FFFFFF" stroke="${st}" stroke-width="2.8" stroke-linecap="round"/>
+          <path d="M66,68 C72,70 71,78 64,77" fill="#FFFFFF" stroke="${st}" stroke-width="2.8" stroke-linecap="round"/>
+          <!-- 연하늘 코 무늬 -->
+          <ellipse cx="47" cy="57" rx="4.4" ry="3.8" fill="#CBE7F6"/>
+          <!-- 반달 애교 눈 -->
+          <ellipse cx="36" cy="56" rx="5.2" ry="4.4" fill="${st}"/>
+          <ellipse cx="35.5" cy="54.8" rx="3" ry="2.1" fill="#FFFFFF"/>
+          <ellipse cx="58" cy="56" rx="5.2" ry="4.4" fill="${st}"/>
+          <ellipse cx="57.5" cy="54.8" rx="3" ry="2.1" fill="#FFFFFF"/>
+          ${renderCheeks(25, 68.5, 62.5, 7, 4.5)}
+          <!-- 작은 애교 ω 입 -->
+          <path d="M43,61.5 Q45,64.2 47,61.5 Q49,64.2 51,61.5" fill="none" stroke="${st}" stroke-width="2.1" stroke-linecap="round"/>
+        `;
+      } else if (id === 'kurimanju') {
+        content = `
+          <ellipse cx="50" cy="91.5" rx="24" ry="3.6" fill="#EDE4DF"/>
+          <!-- 왼쪽 뒤 작은 갈색 꼬리 -->
+          <circle cx="23" cy="79" r="5" fill="#FBE7C6" stroke="${st}" stroke-width="2.8"/>
+          <!-- 베이지색 통통 몸통 + 작은 둥근 귀 -->
+          <path d="M28,27 C24,20 33,15 38,22 C45,19 55,19 62,22 C67,15 76,20 72,27
+                   C83,34 86,47 84,59 C82,71 75,84 65,86 C64,91 58,91 57,86
+                   L43,86 C42,91 36,91 35,86
+                   C25,84 18,71 16,59 C14,47 17,34 28,27 Z"
+            fill="#FBE7C6" stroke="${st}" stroke-width="3.2" stroke-linejoin="round"/>
+          <!-- 정수리 밤색 모자 무늬 -->
+          <ellipse cx="50" cy="26.5" rx="20" ry="7.2" fill="#966647" stroke="${st}" stroke-width="2.4"/>
+          ${renderEyes(38, 62, 47, 0.96)}
+          ${renderCheeks(26, 74, 54.5, 7.6, 4.8)}
+          ${renderMouth(50, 53.5, 0.96)}
+          <!-- 오른손의 갈색 안주(콩/과자) + 팔 -->
+          <ellipse cx="42" cy="67" rx="4.5" ry="3.2" transform="rotate(-25 42 67)" fill="#C68652" stroke="${st}" stroke-width="2"/>
+          <path d="M32,68 C36,65 41,69 38,75 C36,78 32,76 32,73" fill="#FBE7C6" stroke="${st}" stroke-width="2.7" stroke-linecap="round"/>
+          <!-- 왼손의 연두색 찻잔/사발 (곰 마크 포함) -->
+          <path d="M51,67 L73,67 C73,77 68,81 62,81 C56,81 51,77 51,67 Z" fill="#C9E3B8" stroke="${st}" stroke-width="2.5" stroke-linejoin="round"/>
+          <ellipse cx="62" cy="67" rx="11" ry="2.6" fill="#E8F5DF" stroke="${st}" stroke-width="2.2"/>
+          <circle cx="62" cy="74.5" r="3.6" fill="#FFFFFF" stroke="${st}" stroke-width="1.3"/>
+          <circle cx="60.8" cy="74.2" r="0.6" fill="${st}"/>
+          <circle cx="63.2" cy="74.2" r="0.6" fill="${st}"/>
+          <!-- 찻잔을 감싼 오른팔(보는쪽) -->
+          <path d="M75,66 C79,68 78,76 71,76" fill="#FBE7C6" stroke="${st}" stroke-width="2.8" stroke-linecap="round"/>
+        `;
+      } else if (id === 'shisa') {
+        content = `
+          <ellipse cx="50" cy="91.5" rx="23" ry="3.6" fill="#EDE4DF"/>
+          <!-- 뒤쪽 복슬복슬 주황 사자 갈기 -->
+          <path d="M24,33 C14,34 11,44 16,50 C10,55 12,66 19,69 C17,76 26,80 32,76
+                   L68,76 C74,80 83,76 81,69 C88,66 90,55 84,50 C89,44 86,34 76,33 Z"
+            fill="#EEA05E" stroke="${st}" stroke-width="3" stroke-linejoin="round"/>
+          <!-- 갈기 결 선 -->
+          <path d="M16,45 L21,46 M14,57 L20,57 M84,45 L79,46 M86,57 L80,57" fill="none" stroke="${st}" stroke-width="1.8" stroke-linecap="round"/>
+          <!-- 아이보리 복슬 구름형 머리·몸통 + 작은 귀 -->
+          <path d="M29,29 C24,22 33,16 39,23 C45,20 55,20 61,23 C67,16 76,22 71,29
+                   C80,35 83,47 80,58 C78,68 73,74 71,79 C69,84 65,86 62,86
+                   C61,91 55,91 54,86 L46,86 C45,91 39,91 38,86
+                   C35,86 31,84 29,79 C27,74 22,68 20,58 C17,47 20,35 29,29 Z"
+            fill="#FFF8EC" stroke="${st}" stroke-width="3.1" stroke-linejoin="round"/>
+          <!-- 귀 안쪽 작은 곡선 -->
+          <path d="M31,26 Q33,24 35,26" fill="none" stroke="${st}" stroke-width="1.7" stroke-linecap="round"/>
+          <path d="M65,26 Q67,24 69,26" fill="none" stroke="${st}" stroke-width="1.7" stroke-linecap="round"/>
+          <!-- 양팔 -->
+          <path d="M26,64 C20,62 19,73 27,74" fill="#FFF8EC" stroke="${st}" stroke-width="3" stroke-linecap="round"/>
+          <path d="M74,64 C80,62 81,73 73,74" fill="#FFF8EC" stroke="${st}" stroke-width="3" stroke-linecap="round"/>
+          <!-- 두툼한 주황 눈썹 -->
+          <rect x="31" y="36" width="12.5" height="5.4" rx="2.7" transform="rotate(14 37 38)" fill="#EEA05E" stroke="${st}" stroke-width="2"/>
+          <rect x="56.5" y="36" width="12.5" height="5.4" rx="2.7" transform="rotate(-14 63 38)" fill="#EEA05E" stroke="${st}" stroke-width="2"/>
+          ${renderEyes(39, 61, 48.5, 0.96)}
+          ${renderCheeks(28, 72, 55.5, 7.4, 4.7)}
+          ${renderMouth(50, 55, 0.98)}
+        `;
+      } else if (id === 'rakko') {
+        content = `
+          <ellipse cx="48" cy="91.5" rx="22" ry="3.5" fill="#EDE4DF"/>
+          <!-- 베이지색 매끈한 둥근 머리 & 몸통 -->
+          <path d="M48,18 C72,18 82,32 81,49 C80,63 72,72 68,78 C66,84 62,86 58,86
+                   C57,91 51,91 50,86 L42,86 C41,91 35,91 34,86
+                   C30,86 26,84 24,78 C20,72 14,63 14,49 C14,32 24,18 48,18 Z"
+            fill="#F5DDB6" stroke="${st}" stroke-width="3.2" stroke-linejoin="round"/>
+          <!-- 짧은 양팔 -->
+          <path d="M24,69 C18,69 18,77 25,77" fill="#F5DDB6" stroke="${st}" stroke-width="2.9" stroke-linecap="round"/>
+          <path d="M71,69 C77,69 77,77 70,77" fill="#F5DDB6" stroke="${st}" stroke-width="2.9" stroke-linecap="round"/>
+          <!-- 하얀 목 스카프 + 오른쪽으로 나부끼는 매듭 끝 -->
+          <path d="M74,64 L88,71 L82,81 L70,71 Z" fill="#FFFFFF" stroke="${st}" stroke-width="2.8" stroke-linejoin="round"/>
+          <path d="M20,63 Q48,72 76,63 L73,72 Q48,80 23,72 Z" fill="#FFFFFF" stroke="${st}" stroke-width="2.9" stroke-linejoin="round"/>
+          <!-- 랏코 특유의 이마 별/십자 흉터 -->
+          <polygon points="36,33 38.5,38.5 43.5,39.5 39,43 40,48 35.5,44.8 31,47.5 32.5,42.5 28,39.5 33.5,38.5"
+            fill="#F4A896" stroke="${st}" stroke-width="1.8" stroke-linejoin="round"/>
+          ${renderEyes(36.5, 59.5, 47.5, 0.95)}
+          ${renderCheeks(25.5, 70.5, 54.5, 7.2, 4.6)}
+          ${renderMouth(48, 54, 0.96)}
+        `;
+      } else if (id === 'kani') {
+        content = `
+          <ellipse cx="50" cy="91.5" rx="23" ry="3.5" fill="#EDE4DF"/>
+          <!-- 오른쪽 뒤 작은 분홍 꼬리 -->
+          <circle cx="77" cy="80" r="4.8" fill="#FAC8D2" stroke="${st}" stroke-width="2.7"/>
+          <!-- 분홍 게집게/곰 후드 귀 2개 + 후드 파자마 전체 -->
+          <path d="M26,33 C17,22 25,12 34,17 C36,13 43,15 44,24 C48,23 52,23 56,24
+                   C57,15 64,13 66,17 C75,12 83,22 74,33
+                   C84,41 86,55 82,67 C79,76 74,85 65,86 C64,91 58,91 57,86
+                   L43,86 C42,91 36,91 35,86
+                   C26,85 21,76 18,67 C14,55 16,41 26,33 Z"
+            fill="#FAC8D2" stroke="${st}" stroke-width="3.2" stroke-linejoin="round"/>
+          <!-- 양팔 -->
+          <path d="M22,67 C14,66 14,76 23,76" fill="#FAC8D2" stroke="${st}" stroke-width="3" stroke-linecap="round"/>
+          <path d="M78,67 C86,66 86,76 77,76" fill="#FAC8D2" stroke="${st}" stroke-width="3" stroke-linecap="round"/>
+          <!-- 하얀 얼굴 구멍 -->
+          <ellipse cx="50" cy="52" rx="25" ry="20.5" fill="#FFFFFF" stroke="${st}" stroke-width="2.8"/>
+          <!-- 작은 눈썹 -->
+          <path d="M38,41 Q41,39.5 43,41" fill="none" stroke="${st}" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M57,41 Q59,39.5 62,41" fill="none" stroke="${st}" stroke-width="1.8" stroke-linecap="round"/>
+          ${renderEyes(41, 59, 49.5, 0.88)}
+          ${renderCheeks(31.5, 68.5, 55.5, 6.2, 4)}
+          ${renderMouth(50, 55, 0.86)}
+          <!-- 배 가운데 하얀 단추 2개 -->
+          <circle cx="50" cy="77.5" r="2.7" fill="#FFFFFF" stroke="${st}" stroke-width="1.8"/>
+          <circle cx="50" cy="84" r="2.7" fill="#FFFFFF" stroke="${st}" stroke-width="1.8"/>
+        `;
+      }
+
+      return `
+        <svg viewBox="0 0 100 100" class="${sizeClass} inline-block overflow-visible" xmlns="http://www.w3.org/2000/svg">
+          ${content}
+        </svg>
+      `;
+    }
+
+    const CHARACTER_LIST = [
+      { id: 'chiikawa', name: '치이카와' },
+      { id: 'hachiware', name: '하치와레' },
+      { id: 'usagi', name: '우사기' },
+      { id: 'momonga', name: '모몽가' },
+      { id: 'kurimanju', name: '쿠리만쥬' },
+      { id: 'shisa', name: '시사' },
+      { id: 'kani', name: '카니' },
+      { id: 'rakko', name: '랏코' }
+    ];
+
+    const CHEER_MESSAGES = [
+      '우와아~ 너무 신나! 오늘 최고야! ✨',
+      '야하!! 엄청 멋진 쿠폰이 나왔어! 🎉',
+      '어떻게든 잘 될 거야~ 행복한 하루! 💗',
+      '짜잔! 해담이를 위한 특별 선물이야! 🌟',
+      '두근두근! 언제 쓸지 벌써 기대된다! 🎁'
+    ];
+
+    /***********************************************************
+     * 2. 기본 쿠폰 데이터 & 상태 관리 (localStorage)
+     ***********************************************************/
+    const DEFAULT_COUPONS = [
+      { id: 'c1', title: 'TV시간', desc: '좋아하는 TV 보기!', char: 'hachiware', bg: '#E7F5FF', emoji: '📺' },
+      { id: 'c2', title: '다이소', desc: '다이소에서 원하는 거 고르기!', char: 'usagi', bg: '#FFF6CE', emoji: '🛍️' },
+      { id: 'c3', title: '등원찬스', desc: '아빠와 신나는 등원 찬스!', char: 'chiikawa', bg: '#FFEAF1', emoji: '🎒' },
+      { id: 'c4', title: '달달마켓 간식 1개', desc: '달콤한 간식 1개 고르기!', char: 'momonga', bg: '#F3EBFF', emoji: '🍭' },
+      { id: 'c5', title: '잠자리 독서 2권 찬스', desc: '책 2권 더 읽어주기!', char: 'kani', bg: '#E6FAF0', emoji: '📚' },
+      { id: 'c6', title: '아빠와 산책', desc: '아빠랑 손잡고 산책하기!', char: 'rakko', bg: '#FFF1E2', emoji: '🚶' }
+    ];
+
+    const STORAGE_KEY_COUPONS = 'chiikawa_lucky_coupons_v1';
+    const STORAGE_KEY_HISTORY = 'chiikawa_lucky_history_v1';
+    const STORAGE_KEY_CHILD_NAME = 'chiikawa_lucky_child_name_v1';
+    const DEFAULT_CHILD_NAME = '해담이';
+
+    let childName = loadChildName();
+    let coupons = loadCoupons();
+    let historyItems = loadHistory();
+    let deck = [];
+    let flippedIndices = new Set();
+    let isDrawing = false;
+    let soundEnabled = true;
+    let pendingResultCoupon = null;
+    let activeHistoryFilter = 'all';
+
+    function loadCoupons() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_COUPONS);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_COUPONS));
+    }
+
+    function saveCoupons() {
+      try { localStorage.setItem(STORAGE_KEY_COUPONS, JSON.stringify(coupons)); } catch (e) {}
+    }
+
+    function loadHistory() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_HISTORY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    function saveHistory() {
+      try { localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(historyItems)); } catch (e) {}
+    }
+
+    // 아이 이름 불러오기 / 저장 / 화면 일괄 반영
+    function loadChildName() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_CHILD_NAME);
+        if (saved && saved.trim()) return saved.trim().slice(0, 12);
+      } catch (e) {}
+      return DEFAULT_CHILD_NAME;
+    }
+
+    function saveChildName(newName) {
+      const cleaned = String(newName || '').trim().slice(0, 12);
+      childName = cleaned || DEFAULT_CHILD_NAME;
+      try { localStorage.setItem(STORAGE_KEY_CHILD_NAME, childName); } catch (e) {}
+      applyChildNameUI();
+    }
+
+    // 한글 받침 유무에 따라 자연스러운 조사(을/를) 선택
+    function getObjectParticle(name) {
+      const str = String(name || '');
+      if (!str) return '를';
+      const code = str.charCodeAt(str.length - 1);
+      if (code >= 0xAC00 && code <= 0xD7A3) {
+        return (code - 0xAC00) % 28 !== 0 ? '을' : '를';
+      }
+      return '를';
+    }
+
+    function applyChildNameUI() {
+      const fullTitle = `${childName}의 쿠폰 뽑기`;
+      document.title = fullTitle;
+      const heroNameEl = document.getElementById('hero-child-name');
+      if (heroNameEl) heroNameEl.textContent = `${childName}의`;
+      const footerEl = document.getElementById('footer-text');
+      if (footerEl) footerEl.textContent = `Made with 💗 for ${childName} · ${fullTitle}`;
+    }
+
+    /***********************************************************
+     * 3. Web Audio API 귀여운 효과음
+     ***********************************************************/
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.12, type = 'sine', delay = 0, vol = 0.12) {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+      gain.gain.setValueAtTime(0.001, ctx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(vol, ctx.currentTime + delay + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + delay);
+      osc.stop(ctx.currentTime + delay + duration + 0.02);
+    }
+
+    function playPopSound() {
+      playTone(523.25, 0.09, 'triangle', 0, 0.15);
+      playTone(783.99, 0.12, 'triangle', 0.06, 0.12);
+    }
+
+    function playShuffleSound() {
+      [440, 523, 587, 659].forEach((f, i) => playTone(f, 0.08, 'sine', i * 0.06, 0.1));
+    }
+
+    function playWinFanfare() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.25, 'triangle', i * 0.09, 0.14));
+    }
+
+    // 카드 교차 휙 소리용 화이트노이즈 버퍼 캐시
+    let cachedNoiseBuffer = null;
+    function getNoiseBuffer(ctx) {
+      if (cachedNoiseBuffer) return cachedNoiseBuffer;
+      const sampleRate = ctx.sampleRate;
+      const length = Math.floor(sampleRate * 0.28);
+      const buffer = ctx.createBuffer(1, length, sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < length; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+      cachedNoiseBuffer = buffer;
+      return buffer;
+    }
+
+    // 카드 교차·셔플 휙(Whoosh) 효과음
+    function playCardWhoosh(pitchMult = 1) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        // 부드러운 바람/종이 스치는 소리
+        const noise = ctx.createBufferSource();
+        noise.buffer = getNoiseBuffer(ctx);
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.Q.setValueAtTime(1.5, now);
+        filter.frequency.setValueAtTime(620 * pitchMult, now);
+        filter.frequency.exponentialRampToValueAtTime(1850 * pitchMult, now + 0.09);
+        filter.frequency.exponentialRampToValueAtTime(680 * pitchMult, now + 0.2);
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.18, now + 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        noise.start(now);
+        noise.stop(now + 0.24);
+
+        // 살짝 톡 튀는 카드 튕김 보조음
+        const osc = ctx.createOscillator();
+        const og = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(280 * pitchMult, now);
+        osc.frequency.exponentialRampToValueAtTime(130 * pitchMult, now + 0.07);
+        og.gain.setValueAtTime(0.07, now);
+        og.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+        osc.connect(og);
+        og.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.08);
+      } catch (e) {}
+    }
+
+    // 스포트라이트 룰렛 틱(Tick) + 후반부 두근거림 효과음
+    function playRouletteTick(progress = 0) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        // 점점 올라가는 긴장감 있는 틱 사운드
+        const freq = 460 + progress * 480;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.18, now + 0.035);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.13 + progress * 0.05, now + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.08);
+
+        // 후반부(50% 이후) 심장 두근거림(저음 쿵!) 레이어 추가
+        if (progress >= 0.5) {
+          const thump = ctx.createOscillator();
+          const tg = ctx.createGain();
+          thump.type = 'sine';
+          thump.frequency.setValueAtTime(135, now);
+          thump.frequency.exponentialRampToValueAtTime(52, now + 0.11);
+          tg.gain.setValueAtTime(0.16 * progress, now);
+          tg.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          thump.connect(tg);
+          tg.connect(ctx.destination);
+          thump.start(now);
+          thump.stop(now + 0.13);
+        }
+      } catch (e) {}
+    }
+
+    // 최종 당첨 카드 락인 직전 두구두구~ 샤라락 긴장 고조 효과음
+    function playLockInTension() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        // 빠른 두구두구 롤 (8연타 크레셴도)
+        for (let i = 0; i < 8; i++) {
+          const t = now + i * 0.052;
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = 'triangle';
+          o.frequency.setValueAtTime(340 + i * 52, t);
+          g.gain.setValueAtTime(0.001, t);
+          g.gain.linearRampToValueAtTime(0.06 + i * 0.015, t + 0.01);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+          o.connect(g);
+          g.connect(ctx.destination);
+          o.start(t);
+          o.stop(t + 0.055);
+        }
+
+        // 위로 치솟는 반짝임 쉬머
+        const rise = ctx.createOscillator();
+        const rg = ctx.createGain();
+        rise.type = 'sine';
+        rise.frequency.setValueAtTime(440, now + 0.08);
+        rise.frequency.exponentialRampToValueAtTime(1046.5, now + 0.48);
+        rg.gain.setValueAtTime(0.001, now + 0.08);
+        rg.gain.linearRampToValueAtTime(0.11, now + 0.4);
+        rg.gain.exponentialRampToValueAtTime(0.001, now + 0.52);
+        rise.connect(rg);
+        rg.connect(ctx.destination);
+        rise.start(now + 0.08);
+        rise.stop(now + 0.54);
+      } catch (e) {}
+    }
+
+    /***********************************************************
+     * 4. 축하 꽃가루 (Confetti) 캔버스
+     ***********************************************************/
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const cCtx = confettiCanvas.getContext('2d');
+    let confettiParticles = [];
+    let confettiAnimId = null;
+
+    function resizeConfettiCanvas() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConfettiCanvas);
+
+    function launchConfetti() {
+      resizeConfettiCanvas();
+      const colors = ['#FF8FB1', '#FFD86B', '#82C8F5', '#A8E6CF', '#D5B8FF', '#FFFFFF'];
+      confettiParticles = [];
+      for (let i = 0; i < 90; i++) {
+        confettiParticles.push({
+          x: confettiCanvas.width * 0.5 + (Math.random() - 0.5) * 160,
+          y: confettiCanvas.height * 0.44,
+          vx: (Math.random() - 0.5) * 13,
+          vy: (Math.random() * -11.5) - 4,
+          size: Math.random() * 8 + 5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          vr: (Math.random() - 0.5) * 12,
+          alpha: 1,
+          shape: Math.random() > 0.4 ? 'rect' : 'circle'
+        });
+      }
+      if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+      animateConfetti();
+    }
+
+    function animateConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      let alive = 0;
+      for (const p of confettiParticles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.28;
+        p.rotation += p.vr;
+        p.alpha -= 0.008;
+        if (p.alpha > 0 && p.y < confettiCanvas.height + 20) {
+          alive++;
+          cCtx.save();
+          cCtx.globalAlpha = Math.max(0, p.alpha);
+          cCtx.translate(p.x, p.y);
+          cCtx.rotate((p.rotation * Math.PI) / 180);
+          cCtx.fillStyle = p.color;
+          if (p.shape === 'rect') {
+            cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          } else {
+            cCtx.beginPath();
+            cCtx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
+            cCtx.fill();
+          }
+          cCtx.restore();
+        }
+      }
+      if (alive > 0) {
+        confettiAnimId = requestAnimationFrame(animateConfetti);
+      } else {
+        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      }
+    }
+
+    /***********************************************************
+     * 4-B. 랜덤 뽑기 카드 교차·룰렛 긴장 연출
+     ***********************************************************/
+    let drawSeqToken = 0;
+    let activeDrawWinnerIdx = -1;
+
+    function sleepDraw(ms, token) {
+      return new Promise(resolve => {
+        setTimeout(() => resolve(token === drawSeqToken), ms);
+      });
+    }
+
+    // 스테이지 너비에 맞춰 교차·룰렛 카드의 배치 좌표 계산
+    function getStageLayout(count, arenaW) {
+      const isCompact = arenaW < 450;
+      const cardW = isCompact
+        ? Math.max(72, Math.min(96, Math.floor((arenaW - 36) / (count <= 2 ? 2 : 3))))
+        : (count <= 3 ? 120 : 108);
+      const cardH = Math.round((cardW * 4) / 3);
+      const gapX = isCompact ? cardW + 14 : cardW + 24;
+      const gapY = isCompact ? cardH + 16 : cardH + 22;
+      const slots = [];
+
+      if (count === 2) {
+        slots.push({ x: -gapX * 0.62, y: 0, rot: -5 });
+        slots.push({ x: gapX * 0.62, y: 0, rot: 5 });
+      } else if (count === 3) {
+        slots.push({ x: -gapX, y: 10, rot: -6 });
+        slots.push({ x: 0, y: -8, rot: 0 });
+        slots.push({ x: gapX, y: 10, rot: 6 });
+      } else if (count === 4 && !isCompact) {
+        slots.push({ x: -gapX * 1.45, y: 14, rot: -7 });
+        slots.push({ x: -gapX * 0.48, y: -8, rot: -2 });
+        slots.push({ x: gapX * 0.48, y: -8, rot: 2 });
+        slots.push({ x: gapX * 1.45, y: 14, rot: 7 });
+      } else if (count === 4) {
+        slots.push({ x: -gapX * 0.56, y: -gapY * 0.5, rot: -3 });
+        slots.push({ x: gapX * 0.56, y: -gapY * 0.5, rot: 3 });
+        slots.push({ x: -gapX * 0.56, y: gapY * 0.5, rot: 2 });
+        slots.push({ x: gapX * 0.56, y: gapY * 0.5, rot: -2 });
+      } else if (count === 5) {
+        slots.push({ x: -gapX, y: -gapY * 0.5, rot: -4 });
+        slots.push({ x: 0, y: -gapY * 0.52, rot: 0 });
+        slots.push({ x: gapX, y: -gapY * 0.5, rot: 4 });
+        slots.push({ x: -gapX * 0.54, y: gapY * 0.5, rot: -2 });
+        slots.push({ x: gapX * 0.54, y: gapY * 0.5, rot: 2 });
+      } else {
+        for (let r = 0; r < 2; r++) {
+          for (let c = 0; c < 3; c++) {
+            const x = (c - 1) * gapX;
+            const y = (r === 0 ? -1 : 1) * gapY * 0.5;
+            const rot = (c - 1) * (r === 0 ? 3 : -2);
+            slots.push({ x, y, rot });
+          }
+        }
+      }
+
+      const arenaH = count <= 3 || (count === 4 && !isCompact)
+        ? cardH + 66
+        : cardH * 2 + 58;
+
+      return { cardW, cardH, arenaH, slots };
+    }
+
+    function finishDrawToResult(wonDeckIdx) {
+      const stageModal = document.getElementById('draw-stage-modal');
+      stageModal.classList.add('hidden');
+      stageModal.classList.remove('flex');
+
+      const inner = document.getElementById(`card-inner-${wonDeckIdx}`);
+      if (inner) inner.classList.add('is-flipped');
+      flippedIndices.add(wonDeckIdx);
+      updateDeckCounter();
+
+      const drawBtn = document.getElementById('draw-one-btn');
+      const shufBtn = document.getElementById('shuffle-btn');
+      if (drawBtn) drawBtn.disabled = false;
+      if (shufBtn) shufBtn.disabled = false;
+
+      showResultModal(deck[wonDeckIdx]);
+      isDrawing = false;
+      activeDrawWinnerIdx = -1;
+    }
+
+    async function runSuspenseDrawSequence(wonDeckIdx, unflippedIndices) {
+      const token = ++drawSeqToken;
+      activeDrawWinnerIdx = wonDeckIdx;
+
+      try {
+        const stageModal = document.getElementById('draw-stage-modal');
+        const arena = document.getElementById('draw-stage-arena');
+        const stageBadge = document.getElementById('draw-stage-badge');
+        const stageIcon = document.getElementById('draw-stage-icon');
+        const stageText = document.getElementById('draw-stage-text');
+        const tensionBar = document.getElementById('draw-tension-bar');
+        const flashRing = document.getElementById('stage-flash-ring');
+        const drawBtn = document.getElementById('draw-one-btn');
+        const shufBtn = document.getElementById('shuffle-btn');
+
+        if (drawBtn) drawBtn.disabled = true;
+        if (shufBtn) shufBtn.disabled = true;
+
+        // 무대에 올릴 후보 카드 (최대 6장, 당첨 카드는 반드시 포함)
+        let displayIndices = [...unflippedIndices];
+        if (displayIndices.length > 6) {
+          const others = shuffleArray(displayIndices.filter(i => i !== wonDeckIdx)).slice(0, 5);
+          displayIndices = shuffleArray([wonDeckIdx, ...others]);
+        }
+
+        arena.querySelectorAll('.stage-card').forEach(el => el.remove());
+        flashRing.classList.remove('stage-flash-active');
+        tensionBar.style.width = '5%';
+        stageBadge.classList.remove('tension-pulse');
+        stageIcon.textContent = '🔀';
+        stageText.textContent = '두근두근! 카드를 교차하며 섞는 중...';
+
+        stageModal.classList.remove('hidden');
+        stageModal.classList.add('flex');
+
+        const arenaW = arena.clientWidth || Math.min(window.innerWidth - 32, 540);
+        const { cardW, cardH, arenaH, slots } = getStageLayout(displayIndices.length, arenaW);
+        arena.style.height = `${arenaH}px`;
+
+        // 스테이지 카드 DOM 생성 (중앙에 겹쳐진 상태로 등장)
+        const stageCards = displayIndices.map((deckIdx, i) => {
+          const theme = BACK_THEMES[deckIdx % BACK_THEMES.length];
+          const el = document.createElement('div');
+          el.className = `stage-card bg-gradient-to-b ${theme.bg} border-[3px] flex flex-col items-center justify-between p-2`;
+          el.style.width = `${cardW}px`;
+          el.style.height = `${cardH}px`;
+          el.style.marginLeft = `${-cardW / 2}px`;
+          el.style.marginTop = `${-cardH / 2}px`;
+          el.style.borderColor = theme.border;
+          el.style.zIndex = String(10 + i);
+          el.style.transform = `translate(0px, 0px) rotate(${(i - 2) * 3}deg) scale(0.9)`;
+          el.innerHTML = `
+            <div class="absolute inset-1.5 rounded-[0.95rem] border border-dashed border-white/80 pointer-events-none"></div>
+            <div class="w-full flex items-center justify-between relative z-10">
+              <span class="font-title font-bold text-[10px] text-white px-2 py-0.5 rounded-full" style="background-color:${theme.badge};">NO.${deckIdx + 1}</span>
+              <span class="text-[11px] opacity-80">✨</span>
+            </div>
+            <div class="w-4/5 aspect-square relative z-10 flex items-center justify-center">
+              ${getCharSVG(theme.char, 'w-full h-full')}
+            </div>
+            <span class="relative z-10 font-title font-bold text-[10px] text-cocoa bg-white/85 px-2 py-0.5 rounded-full">두근두근</span>
+          `;
+          arena.appendChild(el);
+          return { deckIdx, el, slotIdx: i };
+        });
+
+        // 리플로우 강제 후 펼치기 애니메이션 시작
+        void arena.offsetWidth;
+
+        const applySlot = (cardObj, slotIdx, extra = '') => {
+          const s = slots[slotIdx];
+          cardObj.el.style.transform = `translate(${s.x}px, ${s.y}px) rotate(${s.rot}deg) scale(1) ${extra}`;
+        };
+
+        // Phase 0: 중앙 덱에서 각 위치로 활짝 펼치기
+        if (!(await sleepDraw(60, token))) return;
+        playCardWhoosh(0.95);
+        stageCards.forEach(c => applySlot(c, c.slotIdx));
+        if (!(await sleepDraw(320, token))) return;
+
+        // Phase 1: 여러 장의 카드가 곡선으로 앞뒤 교차하며 셔플 (6회 교차)
+        const crossRounds = 6;
+        for (let r = 0; r < crossRounds; r++) {
+          const progress = (r + 1) / crossRounds;
+          tensionBar.style.width = `${Math.round(10 + progress * 38)}%`;
+
+          const prevSlotMap = stageCards.map(c => c.slotIdx);
+          const shift = (r % 2 === 0 ? 1 : stageCards.length - 1);
+          const newSlots = prevSlotMap.map((_, idx) => prevSlotMap[(idx + shift) % prevSlotMap.length]);
+          if (stageCards.length >= 4 && r % 2 === 1) {
+            const tmp = newSlots[0];
+            newSlots[0] = newSlots[newSlots.length - 1];
+            newSlots[newSlots.length - 1] = tmp;
+          }
+
+          playCardWhoosh(0.92 + r * 0.08);
+
+          stageCards.forEach((c, idx) => {
+            const from = slots[c.slotIdx];
+            const to = slots[newSlots[idx]];
+            const goOver = (idx + r) % 2 === 0;
+            const midX = (from.x + to.x) * 0.5;
+            const midY = (from.y + to.y) * 0.5 + (goOver ? -34 : 34);
+            const tilt = to.x >= from.x ? (goOver ? 14 : -12) : (goOver ? -14 : 12);
+            c.el.style.transition = 'transform 0.12s ease-in';
+            c.el.style.zIndex = goOver ? '32' : '8';
+            c.el.style.transform = `translate(${midX}px, ${midY}px) rotate(${tilt}deg) scale(${goOver ? 1.12 : 0.87})`;
+          });
+          if (!(await sleepDraw(125, token))) return;
+
+          stageCards.forEach((c, idx) => {
+            c.slotIdx = newSlots[idx];
+            c.el.style.transition = 'transform 0.14s cubic-bezier(0.34, 1.4, 0.64, 1)';
+            applySlot(c, c.slotIdx);
+          });
+          if (!(await sleepDraw(145, token))) return;
+        }
+
+        // Phase 2: 점점 느려지는 스포트라이트 룰렛
+        stageIcon.textContent = '✨';
+        stageText.textContent = '과연 어떤 쿠폰이 뽑힐까...?';
+        stageBadge.classList.add('tension-pulse');
+        stageCards.forEach((c, idx) => { c.el.style.zIndex = String(10 + idx); });
+
+        const winnerObjIdx = stageCards.findIndex(c => c.deckIdx === wonDeckIdx);
+        const hopDelays = [65, 70, 80, 92, 108, 128, 154, 188, 232, 290];
+        let prevHighlight = -1;
+
+        for (let h = 0; h < hopDelays.length; h++) {
+          const isLast = h === hopDelays.length - 1;
+          const progress = (h + 1) / hopDelays.length;
+          tensionBar.style.width = `${Math.round(48 + progress * 44)}%`;
+
+          if (h === hopDelays.length - 3) {
+            stageIcon.textContent = '🥁';
+            stageText.textContent = '두구두구두구...!!';
+          }
+
+          let targetIdx;
+          if (isLast) {
+            targetIdx = winnerObjIdx;
+          } else {
+            do {
+              targetIdx = Math.floor(Math.random() * stageCards.length);
+            } while (
+              stageCards.length > 1 &&
+              (targetIdx === prevHighlight || (h === hopDelays.length - 2 && targetIdx === winnerObjIdx))
+            );
+          }
+
+          if (prevHighlight >= 0) {
+            const prevCard = stageCards[prevHighlight];
+            prevCard.el.classList.remove('is-spotlight');
+            applySlot(prevCard, prevCard.slotIdx);
+          }
+
+          const activeCard = stageCards[targetIdx];
+          activeCard.el.style.transition = 'transform 0.1s ease-out, box-shadow 0.1s ease';
+          activeCard.el.classList.add('is-spotlight');
+          const s = slots[activeCard.slotIdx];
+          activeCard.el.style.transform = `translate(${s.x}px, ${s.y - 12}px) rotate(${s.rot * 0.4}deg) scale(1.13)`;
+          playRouletteTick(progress);
+
+          prevHighlight = targetIdx;
+          if (!(await sleepDraw(hopDelays[h], token))) return;
+        }
+
+        // Phase 3: 최종 당첨 카드 락인 + 중앙 확대 떨림 + 두구두구 긴장 고조
+        tensionBar.style.width = '100%';
+        stageIcon.textContent = '🎉';
+        stageText.textContent = '딱! 멈췄다!! 과연 정체는?!';
+        playLockInTension();
+
+        const winnerCard = stageCards[winnerObjIdx];
+        stageCards.forEach((c, idx) => {
+          if (idx !== winnerObjIdx) {
+            c.el.classList.remove('is-spotlight');
+            c.el.classList.add('is-dimmed');
+            const s = slots[c.slotIdx];
+            c.el.style.transform = `translate(${s.x * 1.1}px, ${s.y + 12}px) rotate(${s.rot}deg) scale(0.82)`;
+          }
+        });
+
+        winnerCard.el.classList.remove('is-spotlight');
+        winnerCard.el.classList.add('is-winner');
+        winnerCard.el.style.transition = 'transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1)';
+        winnerCard.el.style.transform = 'translate(0px, -6px) rotate(0deg) scale(1.38)';
+
+        if (!(await sleepDraw(460, token))) return;
+
+        flashRing.classList.remove('stage-flash-active');
+        void flashRing.offsetWidth;
+        flashRing.classList.add('stage-flash-active');
+
+        if (!(await sleepDraw(260, token))) return;
+
+        finishDrawToResult(wonDeckIdx);
+      } catch (err) {
+        if (token === drawSeqToken) {
+          finishDrawToResult(wonDeckIdx);
+        }
+      }
+    }
+
+    function skipDrawSequence() {
+      if (!isDrawing || activeDrawWinnerIdx < 0) return;
+      drawSeqToken++;
+      finishDrawToResult(activeDrawWinnerIdx);
+    }
+
+    document.getElementById('skip-draw-btn').addEventListener('click', skipDrawSequence);
+
+    function handleDrawRandom() {
+      if (isDrawing) return;
+      // 모바일/사파리 오디오 자동 재생 제한 해제를 위해 클릭 즉시 오디오 컨텍스트 활성화
+      if (soundEnabled) getAudioCtx();
+
+      const unflipped = [];
+      deck.forEach((_, idx) => {
+        if (!flippedIndices.has(idx)) unflipped.push(idx);
+      });
+
+      if (unflipped.length === 0) {
+        showToast('모든 카드를 다 뽑았어요! 카드 모두 섞기를 눌러주세요 🔀');
+        return;
+      }
+
+      const pick = unflipped[Math.floor(Math.random() * unflipped.length)];
+
+      if (unflipped.length === 1) {
+        showToast('마지막 남은 행운의 한 장이에요! ✨');
+        handleDrawCard(pick);
+        return;
+      }
+
+      isDrawing = true;
+      runSuspenseDrawSequence(pick, unflipped);
+    }
+
+    /***********************************************************
+     * 5. 토스트 알림 (alert 대체)
+     ***********************************************************/
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      const text = document.getElementById('toast-text');
+      text.textContent = msg;
+      box.classList.remove('opacity-0', 'translate-y-2');
+      box.classList.add('opacity-100', 'translate-y-0');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.remove('opacity-100', 'translate-y-0');
+        box.classList.add('opacity-0', 'translate-y-2');
+      }, 2200);
+    }
+
+    /***********************************************************
+     * 6. 럭키드로우 카드 렌더링 & 뽑기 로직
+     ***********************************************************/
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function updateDeckCounter() {
+      const remain = Math.max(0, deck.length - flippedIndices.size);
+      const remainEl = document.getElementById('header-remain-count');
+      const statusEl = document.getElementById('deck-status-pill');
+      if (remainEl) remainEl.textContent = remain;
+      if (statusEl) statusEl.textContent = `${deck.length}장 중 ${flippedIndices.size}장 뽑음`;
+    }
+
+    function initDeck() {
+      deck = shuffleArray(coupons);
+      flippedIndices.clear();
+      renderCards();
+      updateDeckCounter();
+    }
+
+    const BACK_THEMES = [
+      { bg: 'from-[#FFE8F0] to-[#FFCEE0]', border: '#FFA9C7', badge: '#FF6E9D', char: 'chiikawa' },
+      { bg: 'from-[#E4F4FF] to-[#C2E6FF]', border: '#8FD0F8', badge: '#48A3E0', char: 'hachiware' },
+      { bg: 'from-[#FFF8D4] to-[#FFE99E]', border: '#FFD45E', badge: '#D99B16', char: 'usagi' },
+      { bg: 'from-[#F1E8FF] to-[#DFCCFF]', border: '#C7A6FF', badge: '#8B5CF6', char: 'momonga' },
+      { bg: 'from-[#E4FAEF] to-[#C2F2DB]', border: '#8EDBB6', badge: '#2B9A66', char: 'kani' },
+      { bg: 'from-[#FFF0E2] to-[#FFD9BC]', border: '#FFB782', badge: '#E07A38', char: 'rakko' }
+    ];
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderCards() {
+      const grid = document.getElementById('cards-grid');
+      grid.innerHTML = '';
+
+      deck.forEach((coupon, idx) => {
+        const theme = BACK_THEMES[idx % BACK_THEMES.length];
+        const cardEl = document.createElement('div');
+        cardEl.setAttribute('role', 'button');
+        cardEl.setAttribute('tabindex', '0');
+        cardEl.className = 'lucky-card card-scene cursor-pointer focus:outline-none select-none';
+        cardEl.dataset.index = idx;
+
+        cardEl.innerHTML = `
+          <div class="card-inner" id="card-inner-${idx}">
+            <!-- 카드 뒷면 (뽑기 전) -->
+            <div class="card-face card-back bg-gradient-to-b ${theme.bg} border-[3.5px] shadow-md flex flex-col items-center justify-between p-3 sm:p-4" style="border-color:${theme.border};">
+              <div class="card-shimmer-layer"></div>
+              <!-- 내부 점선 티켓 프레임 -->
+              <div class="absolute inset-2 rounded-[1.2rem] border-2 border-dashed border-white/75 pointer-events-none"></div>
+
+              <div class="w-full flex items-center justify-between relative z-10 px-1 shrink-0">
+                <span class="font-title font-bold text-[11px] sm:text-xs text-white px-2.5 py-0.5 rounded-full shadow-xs" style="background-color:${theme.badge};">
+                  NO.${idx + 1}
+                </span>
+                <span class="text-sm opacity-80">✨</span>
+              </div>
+
+              <div class="w-20 h-20 sm:w-24 sm:h-24 relative z-10 drop-shadow-sm shrink-0 flex items-center justify-center">
+                ${getCharSVG(theme.char, 'w-full h-full')}
+              </div>
+
+              <div class="relative z-10 text-center w-full shrink-0">
+                <div class="inline-block bg-white/90 text-cocoa font-title font-bold text-xs sm:text-sm px-3.5 py-1 rounded-full shadow-xs">
+                  톡! 뽑아보기
+                </div>
+              </div>
+            </div>
+
+            <!-- 카드 앞면 (당첨 공개) -->
+            <div class="card-face card-front border-[3.5px] border-[#FFB3CB] shadow-md flex flex-col items-center justify-between p-3 sm:p-4 text-center" style="background-color:${coupon.bg || '#FFFDF5'};">
+              <div class="absolute inset-2 rounded-[1.2rem] border-2 border-dashed border-white/90 pointer-events-none"></div>
+
+              <div class="relative z-10 w-full flex justify-center shrink-0">
+                <span class="bg-white/90 text-[#FF6294] font-title font-bold text-[10px] sm:text-xs px-2.5 py-0.5 rounded-full border border-[#FFD1E0]">
+                  🎉 당첨 쿠폰
+                </span>
+              </div>
+
+              <div class="w-20 h-20 sm:w-24 sm:h-24 relative z-10 shrink-0 flex items-center justify-center">
+                ${getCharSVG(coupon.char || 'chiikawa', 'w-full h-full')}
+              </div>
+
+              <div class="relative z-10 w-full shrink-0 min-w-0">
+                <div class="text-base sm:text-lg font-title font-bold text-cocoa leading-tight mb-1 truncate">
+                  ${escapeHtml(coupon.emoji || '🎁')} ${escapeHtml(coupon.title)}
+                </div>
+                <div class="text-[11px] sm:text-xs text-cocoaSoft font-medium bg-white/85 rounded-xl px-2 py-1 truncate">
+                  ${escapeHtml(coupon.desc)}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        cardEl.addEventListener('click', () => handleDrawCard(idx));
+        cardEl.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            handleDrawCard(idx);
+          }
+        });
+        grid.appendChild(cardEl);
+      });
+    }
+
+    function handleDrawCard(index) {
+      if (isDrawing) return;
+      const inner = document.getElementById(`card-inner-${index}`);
+      if (!inner || inner.classList.contains('is-flipped')) return;
+
+      isDrawing = true;
+      playPopSound();
+      inner.classList.add('is-flipped');
+      flippedIndices.add(index);
+      updateDeckCounter();
+
+      const wonCoupon = deck[index];
+      setTimeout(() => {
+        showResultModal(wonCoupon);
+        isDrawing = false;
+      }, 650);
+    }
+
+    function handleShuffleAll() {
+      if (isDrawing) return;
+      isDrawing = true;
+      playShuffleSound();
+
+      document.querySelectorAll('.card-inner').forEach(el => el.classList.remove('is-flipped'));
+      document.querySelectorAll('.lucky-card').forEach(el => el.classList.add('shuffling'));
+
+      setTimeout(() => {
+        initDeck();
+        isDrawing = false;
+        showToast('카드를 쓱싹쓱싹 다시 섞었어요! ✨');
+      }, 540);
+    }
+
+    /***********************************************************
+     * 7. 당첨 결과 모달
+     ***********************************************************/
+    const resultModal = document.getElementById('result-modal');
+
+    function showResultModal(coupon) {
+      pendingResultCoupon = coupon;
+      document.getElementById('result-svg').innerHTML = getCharSVG(coupon.char || 'chiikawa', 'w-full h-full');
+      document.getElementById('result-title').textContent = `${coupon.emoji || '🎁'} ${coupon.title}`;
+      document.getElementById('result-desc').textContent = coupon.desc;
+      const rawCheer = CHEER_MESSAGES[Math.floor(Math.random() * CHEER_MESSAGES.length)];
+      document.getElementById('result-cheer').textContent =
+        rawCheer.replace('해담이를', `${childName}${getObjectParticle(childName)}`);
+
+      resultModal.classList.remove('hidden');
+      resultModal.classList.add('flex');
+
+      playWinFanfare();
+      launchConfetti();
+    }
+
+    function closeResultModal() {
+      resultModal.classList.add('hidden');
+      resultModal.classList.remove('flex');
+      pendingResultCoupon = null;
+    }
+
+    document.getElementById('close-result-btn').addEventListener('click', closeResultModal);
+    resultModal.addEventListener('click', (e) => {
+      if (e.target === resultModal) closeResultModal();
+    });
+
+    document.getElementById('save-coupon-btn').addEventListener('click', () => {
+      if (!pendingResultCoupon) return;
+      const now = new Date();
+      const dateStr = `${now.getMonth() + 1}월 ${now.getDate()}일 ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      historyItems.unshift({
+        uid: Date.now() + Math.random(),
+        title: pendingResultCoupon.title,
+        desc: pendingResultCoupon.desc,
+        char: pendingResultCoupon.char || 'chiikawa',
+        emoji: pendingResultCoupon.emoji || '🎁',
+        date: dateStr,
+        used: false
+      });
+      saveHistory();
+      renderHistory();
+      playPopSound();
+      showToast('내 쿠폰 보관함에 쏙 저장했어요! 💌');
+      closeResultModal();
+    });
+
+    /***********************************************************
+     * 8. 내 쿠폰 보관함 (필터 & 티켓 UI)
+     ***********************************************************/
+    function renderHistory() {
+      const list = document.getElementById('history-list');
+      const countEl = document.getElementById('history-count');
+      countEl.textContent = `${historyItems.length}장`;
+
+      const filtered = historyItems
+        .map((item, origIdx) => ({ item, origIdx }))
+        .filter(({ item }) => {
+          if (activeHistoryFilter === 'unused') return !item.used;
+          if (activeHistoryFilter === 'used') return item.used;
+          return true;
+        });
+
+      if (filtered.length === 0) {
+        const emptyMsg = activeHistoryFilter === 'used'
+          ? '아직 사용한 쿠폰이 없어요'
+          : activeHistoryFilter === 'unused'
+            ? '사용 가능한 쿠폰이 없어요'
+            : '아직 보관한 쿠폰이 없어요';
+        list.innerHTML = `
+          <div class="text-center py-9 text-[#9C8782] bg-[#FFFDFB] rounded-2xl border-2 border-dashed border-[#E6F2FA]">
+            <div class="w-16 h-16 mx-auto mb-2 opacity-75">${getCharSVG('chiikawa', 'w-full h-full')}</div>
+            <p class="font-title font-bold text-base text-cocoa">${emptyMsg}</p>
+            <p class="text-xs mt-1">위에서 카드를 뽑아 특별한 쿠폰을 모아보세요!</p>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = '';
+      filtered.forEach(({ item, origIdx }) => {
+        const row = document.createElement('div');
+        row.className = `relative flex items-center gap-3 p-3.5 rounded-2xl border-2 transition ${
+          item.used
+            ? 'bg-[#F8F6F6] border-[#E6E0E0] opacity-70'
+            : 'bg-white border-[#FFDCE8] shadow-xs hover:border-[#FFB8D0]'
+        }`;
+
+        row.innerHTML = `
+          <div class="w-14 h-14 shrink-0 bg-[#FFF7FA] rounded-2xl p-1 border border-[#FFE1EC] flex items-center justify-center">
+            ${getCharSVG(item.char || 'chiikawa', 'w-full h-full')}
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="font-title font-bold text-base sm:text-lg ${item.used ? 'line-through text-[#998888]' : 'text-cocoa'}">
+                ${escapeHtml(item.emoji)} ${escapeHtml(item.title)}
+              </span>
+              ${item.used
+                ? '<span class="text-[10px] bg-[#E5E5E5] text-[#666] px-2 py-0.5 rounded-full font-bold">사용완료</span>'
+                : '<span class="text-[10px] bg-[#E2F8EE] text-[#287856] px-2 py-0.5 rounded-full font-bold">사용가능</span>'}
+            </div>
+            <p class="text-xs text-cocoaSoft truncate mt-0.5">${escapeHtml(item.desc)}</p>
+            <p class="text-[11px] text-[#A89494] mt-0.5">🕒 ${escapeHtml(item.date)}</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button"
+              class="toggle-used-btn btn-cute px-3 py-1.5 rounded-full font-title font-bold text-xs sm:text-sm cursor-pointer ${
+                item.used
+                  ? 'bg-white border border-[#D4CACA] text-cocoaSoft'
+                  : 'bg-[#D7F5E6] border border-[#A3E4C5] text-[#237552]'
+              }">
+              ${item.used ? '↩ 취소' : '✓ 사용'}
+            </button>
+            <button type="button" title="삭제"
+              class="del-item-btn w-7 h-7 rounded-full text-[#C4A8AF] hover:bg-[#FFE4EC] hover:text-[#E0587A] text-xs font-bold flex items-center justify-center cursor-pointer transition">
+              ✕
+            </button>
+          </div>
+        `;
+
+        row.querySelector('.toggle-used-btn').addEventListener('click', () => {
+          historyItems[origIdx].used = !historyItems[origIdx].used;
+          saveHistory();
+          renderHistory();
+          playPopSound();
+        });
+
+        row.querySelector('.del-item-btn').addEventListener('click', () => {
+          historyItems.splice(origIdx, 1);
+          saveHistory();
+          renderHistory();
+          playPopSound();
+          showToast('쿠폰을 보관함에서 지웠어요');
+        });
+
+        list.appendChild(row);
+      });
+    }
+
+    // 필터 탭 이벤트
+    document.querySelectorAll('.filter-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeHistoryFilter = btn.dataset.filter;
+        document.querySelectorAll('.filter-tab').forEach(b => {
+          const active = b.dataset.filter === activeHistoryFilter;
+          b.className = active
+            ? 'filter-tab px-2.5 py-1 rounded-full bg-white text-cocoa shadow-xs cursor-pointer'
+            : 'filter-tab px-2.5 py-1 rounded-full text-cocoaSoft cursor-pointer';
+        });
+        renderHistory();
+      });
+    });
+
+    // 보관함 비우기 모달
+    const confirmClearModal = document.getElementById('confirm-clear-modal');
+    document.getElementById('clear-history-btn').addEventListener('click', () => {
+      if (historyItems.length === 0) {
+        showToast('지울 쿠폰 기록이 없어요!');
+        return;
+      }
+      confirmClearModal.classList.remove('hidden');
+      confirmClearModal.classList.add('flex');
+    });
+    document.getElementById('cancel-clear-btn').addEventListener('click', () => {
+      confirmClearModal.classList.add('hidden');
+      confirmClearModal.classList.remove('flex');
+    });
+    document.getElementById('do-clear-btn').addEventListener('click', () => {
+      historyItems = [];
+      saveHistory();
+      renderHistory();
+      confirmClearModal.classList.add('hidden');
+      confirmClearModal.classList.remove('flex');
+      playPopSound();
+      showToast('보관함 기록을 모두 비웠어요 🧹');
+    });
+
+    /***********************************************************
+     * 9. 부모님용 쿠폰 편집 모달 (8종 캐릭터 지원)
+     ***********************************************************/
+    const editModal = document.getElementById('edit-modal');
+    let tempCoupons = [];
+
+    function openEditModal() {
+      tempCoupons = JSON.parse(JSON.stringify(coupons));
+      const nameInput = document.getElementById('edit-child-name-input');
+      if (nameInput) nameInput.value = childName;
+      renderEditList();
+      editModal.classList.remove('hidden');
+      editModal.classList.add('flex');
+    }
+
+    function closeEditModal() {
+      editModal.classList.add('hidden');
+      editModal.classList.remove('flex');
+    }
+
+    function renderEditList() {
+      const list = document.getElementById('edit-list');
+      list.innerHTML = '';
+
+      tempCoupons.forEach((c, idx) => {
+        const card = document.createElement('div');
+        card.className = 'bg-[#F8FBFF] border-2 border-[#DCEEFF] rounded-2xl p-3 space-y-2';
+        const charOptions = CHARACTER_LIST.map(ch =>
+          `<option value="${ch.id}" ${c.char === ch.id ? 'selected' : ''}>${ch.name}</option>`
+        ).join('');
+
+        card.innerHTML = `
+          <div class="flex items-center gap-2">
+            <div class="edit-preview w-10 h-10 shrink-0 bg-white rounded-xl border border-[#CBE4FA] p-0.5 flex items-center justify-center">
+              ${getCharSVG(c.char || 'chiikawa', 'w-full h-full')}
+            </div>
+            <input type="text" value="${escapeHtml(c.emoji || '🎁')}" maxlength="2"
+              class="edit-emoji w-10 text-center bg-white border border-[#CBE4FA] rounded-xl py-1.5 text-base focus:outline-none focus:border-[#82C8F5]" />
+            <input type="text" value="${escapeHtml(c.title)}" placeholder="쿠폰 이름"
+              class="edit-title flex-1 min-w-0 bg-white border border-[#CBE4FA] rounded-xl px-3 py-1.5 text-sm font-title font-bold text-cocoa focus:outline-none focus:border-[#82C8F5]" />
+            <select class="edit-char bg-white border border-[#CBE4FA] rounded-xl px-2 py-1.5 text-xs font-bold text-cocoa focus:outline-none">
+              ${charOptions}
+            </select>
+            <button type="button" class="del-coupon-btn text-[#E06C88] hover:bg-[#FFE4EC] w-8 h-8 rounded-full font-bold text-sm cursor-pointer shrink-0" title="삭제">✕</button>
+          </div>
+          <input type="text" value="${escapeHtml(c.desc)}" placeholder="쿠폰 설명 (예: 좋아하는 TV 보기!)"
+            class="edit-desc w-full bg-white border border-[#CBE4FA] rounded-xl px-3 py-1.5 text-xs text-cocoa focus:outline-none focus:border-[#82C8F5]" />
+        `;
+
+        card.querySelector('.edit-emoji').addEventListener('input', (e) => { tempCoupons[idx].emoji = e.target.value; });
+        card.querySelector('.edit-title').addEventListener('input', (e) => { tempCoupons[idx].title = e.target.value; });
+        card.querySelector('.edit-desc').addEventListener('input', (e) => { tempCoupons[idx].desc = e.target.value; });
+        card.querySelector('.edit-char').addEventListener('change', (e) => {
+          tempCoupons[idx].char = e.target.value;
+          card.querySelector('.edit-preview').innerHTML = getCharSVG(e.target.value, 'w-full h-full');
+        });
+        card.querySelector('.del-coupon-btn').addEventListener('click', () => {
+          if (tempCoupons.length <= 2) {
+            showToast('쿠폰은 최소 2개 이상 있어야 해요!');
+            return;
+          }
+          tempCoupons.splice(idx, 1);
+          renderEditList();
+        });
+
+        list.appendChild(card);
+      });
+    }
+
+    document.getElementById('open-edit-btn').addEventListener('click', openEditModal);
+    document.getElementById('close-edit-btn').addEventListener('click', closeEditModal);
+    editModal.addEventListener('click', (e) => {
+      if (e.target === editModal) closeEditModal();
+    });
+
+    document.getElementById('add-coupon-btn').addEventListener('click', () => {
+      const palette = ['#FFEAF1', '#E7F5FF', '#FFF6CE', '#F3EBFF', '#E6FAF0', '#FFF1E2'];
+      tempCoupons.push({
+        id: 'c_' + Date.now(),
+        title: '새 쿠폰',
+        desc: '원하는 내용을 적어주세요!',
+        char: CHARACTER_LIST[tempCoupons.length % CHARACTER_LIST.length].id,
+        bg: palette[tempCoupons.length % palette.length],
+        emoji: '🎁'
+      });
+      renderEditList();
+      const list = document.getElementById('edit-list');
+      list.scrollTop = list.scrollHeight;
+    });
+
+    document.getElementById('reset-coupons-btn').addEventListener('click', () => {
+      tempCoupons = JSON.parse(JSON.stringify(DEFAULT_COUPONS));
+      renderEditList();
+      showToast('기본 6개 쿠폰으로 복원했어요 (저장하기를 눌러주세요)');
+    });
+
+    document.getElementById('save-edit-btn').addEventListener('click', () => {
+      const nameInput = document.getElementById('edit-child-name-input');
+      if (nameInput) saveChildName(nameInput.value);
+      coupons = tempCoupons.filter(c => (c.title || '').trim() !== '');
+      if (coupons.length === 0) coupons = JSON.parse(JSON.stringify(DEFAULT_COUPONS));
+      saveCoupons();
+      initDeck();
+      closeEditModal();
+      playPopSound();
+      showToast('쿠폰 목록과 이름이 저장되었어요! ✨');
+    });
+
+    /***********************************************************
+     * 10. 초기화 및 이벤트 바인딩
+     ***********************************************************/
+    // 제목 이름 클릭 시 바로 열 수 있는 빠른 이름 변경 모달 로직
+    const nameModal = document.getElementById('name-modal');
+    const quickNameInput = document.getElementById('quick-name-input');
+    const quickNamePreview = document.getElementById('quick-name-preview');
+
+    function updateQuickNamePreview() {
+      const val = quickNameInput.value.trim() || DEFAULT_CHILD_NAME;
+      quickNamePreview.innerHTML = `미리보기: <strong class="text-cocoa">${escapeHtml(val)}의 쿠폰 뽑기</strong>`;
+    }
+
+    function openNameModal() {
+      quickNameInput.value = childName;
+      updateQuickNamePreview();
+      nameModal.classList.remove('hidden');
+      nameModal.classList.add('flex');
+      setTimeout(() => {
+        quickNameInput.focus();
+        quickNameInput.select();
+      }, 60);
+    }
+
+    function closeNameModal() {
+      nameModal.classList.add('hidden');
+      nameModal.classList.remove('flex');
+    }
+
+    function commitQuickName() {
+      saveChildName(quickNameInput.value);
+      closeNameModal();
+      playPopSound();
+      showToast(`'${childName}의 쿠폰 뽑기'로 바뀌었어요! ✨`);
+    }
+
+    document.getElementById('edit-name-trigger-btn').addEventListener('click', openNameModal);
+    document.getElementById('cancel-name-btn').addEventListener('click', closeNameModal);
+    document.getElementById('save-name-btn').addEventListener('click', commitQuickName);
+    quickNameInput.addEventListener('input', updateQuickNamePreview);
+    quickNameInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        commitQuickName();
+      } else if (e.key === 'Escape') {
+        closeNameModal();
+      }
+    });
+    nameModal.addEventListener('click', (e) => {
+      if (e.target === nameModal) closeNameModal();
+    });
+
+    document.getElementById('draw-one-btn').addEventListener('click', handleDrawRandom);
+    document.getElementById('shuffle-btn').addEventListener('click', handleShuffleAll);
+
+    document.getElementById('sound-toggle-btn').addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+      document.getElementById('sound-label').textContent = soundEnabled ? '소리 켜짐' : '소리 꺼짐';
+      if (soundEnabled) playPopSound();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyChildNameUI();
+      document.getElementById('header-hachiware').innerHTML = getCharSVG('hachiware', 'w-full h-full');
+      document.getElementById('header-chiikawa').innerHTML = getCharSVG('chiikawa', 'w-full h-full');
+      document.getElementById('header-usagi').innerHTML = getCharSVG('usagi', 'w-full h-full');
+
+      resizeConfettiCanvas();
+      initDeck();
+      renderHistory();
+    });
+  </script>
+</body>
+</html>
